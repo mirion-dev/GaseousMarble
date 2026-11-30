@@ -207,7 +207,7 @@ Set or get the letter spacing of the text.
 
 = `gm2_set_origin(x, y)`\ `gm2_get_origin_x()`\ `gm2_get_origin_y()`
 
-Set or get the *normalized* origin of the text. Only applies to the *box* model.
+Set or get the *normalized* origin of the text. *Invalid* for the point model whose origin is the drawing point.
 
 = `gm2_set_transform()`\ `gm2_set_transform(a00, a01, a10, a11)`\ `gm2_set_transform(a00, a01, a10, a11, dx, dy)`\ `gm2_add_transform(a00, a01, a10, a11)`\ `gm2_add_transform(a00, a01, a10, a11, dx, dy)`\ `gm2_add_translation(x, y)`\ `gm2_add_translation_x(x)`\ `gm2_add_translation_y(y)`\ `gm2_add_scale(x, y)`\ `gm2_add_scale_x(x)`\ `gm2_add_scale_y(y)`\ `gm2_add_rotation(theta)`\ `gm2_add_skew(x, y)`\ `gm2_add_skew_x(x)`\ `gm2_add_skew_y(y)`\ `gm2_get_transform_a00()` \ `gm2_get_transform_a01()` \ `gm2_get_transform_a10()` \ `gm2_get_transform_a11()` \ `gm2_get_transform_dx()` \ `gm2_get_transform_dy()`
 

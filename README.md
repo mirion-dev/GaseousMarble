@@ -217,7 +217,7 @@ Set or get the letter spacing of the text.
 <code>gm2_get_origin_x()</code><br />
 <code>gm2_get_origin_y()</code></h2>
 
-Set or get the **normalized** origin of the text. Only applies to the **box** model.
+Set or get the **normalized** origin of the text. **Invalid** for the point model whose origin is the drawing point.
 
 <h2><code>gm2_set_transform()</code><br />
 <code>gm2_set_transform(a00, a01, a10, a11)</code><br />
