@@ -54,7 +54,7 @@ The example project is located at `projects/example.gm82`. You may need to place
     `layout_cache_size`, `1024`, [Maximum number of cached layouts],
 )
 
-= `gm2_new_font(key, name, size, properties = normal, locale = "")`
+= `gm2_new_font(key, name, size, properties = 0, locale = "")`
 
 Add a font from system fonts or font files. `key` should be *non-empty*.
 

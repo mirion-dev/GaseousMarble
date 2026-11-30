@@ -18,21 +18,15 @@ import gm.glyph;
 namespace gm {
 
     export struct FontDesc {
-        static constexpr u16 WEIGHT_MASK{ 0x3ff };
-        static constexpr int WEIGHT_OFFSET{};
-        static constexpr u16 STYLE_MASK{ 0xc00 };
-        static constexpr int STYLE_OFFSET{ 10 };
-        static constexpr u16 STRETCH_MASK{ 0xf000 };
-        static constexpr int STRETCH_OFFSET{ 12 };
+        using Properties = Packed<u16, 10, 2, 4>;
 
         wil::com_ptr<env::DwFontCollection> collection;
         std::wstring name;
-        u16 properties{ DWRITE_FONT_WEIGHT_NORMAL << WEIGHT_OFFSET | DWRITE_FONT_STYLE_NORMAL << STYLE_OFFSET
-                        | DWRITE_FONT_STRETCH_NORMAL << STRETCH_OFFSET };
         f32 size{};
+        Properties properties{ DWRITE_FONT_WEIGHT_NORMAL, DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL };
         std::wstring locale{ L"en-US" };
 
-        static FontDesc from(std::wstring_view path, u16 properties, f32 size, std::wstring_view locale) {
+        static FontDesc from(std::wstring_view path, f32 size, Properties properties, std::wstring_view locale) {
             wil::com_ptr<env::DwFontSetBuilder> builder;
             GM_THROW_IF_FAILED(env::dw().factory->CreateFontSetBuilder(&builder));
 
@@ -78,23 +72,23 @@ namespace gm {
             GM_THROW_IF_FAILED(names->GetString(index, name.data(), name.size()));
             name.pop_back();
 
-            return { collection, std::move(name), properties, size, std::move(locale_name) };
+            return { collection, std::move(name), size, properties, std::move(locale_name) };
         }
 
         DWRITE_FONT_WEIGHT weight() const noexcept {
-            return static_cast<DWRITE_FONT_WEIGHT>((properties & WEIGHT_MASK) >> WEIGHT_OFFSET);
+            return static_cast<DWRITE_FONT_WEIGHT>(properties[0]);
         }
 
         DWRITE_FONT_STYLE style() const noexcept {
-            return static_cast<DWRITE_FONT_STYLE>((properties & STYLE_MASK) >> STYLE_OFFSET);
+            return static_cast<DWRITE_FONT_STYLE>(properties[1]);
         }
 
         DWRITE_FONT_STRETCH stretch() const noexcept {
-            return static_cast<DWRITE_FONT_STRETCH>((properties & STRETCH_MASK) >> STRETCH_OFFSET);
+            return static_cast<DWRITE_FONT_STRETCH>(properties[2]);
         }
 
         bool is_valid() const noexcept {
-            return weight() >= 1 && weight() <= 1000 && stretch() <= 9 && size > 0;
+            return weight() >= 1 && weight() <= 999 && stretch() >= 1 && stretch() <= 9 && size > 0;
         }
     };
 

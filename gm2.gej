@@ -1080,7 +1080,7 @@
 					"name": "gm2_new_font",
 					"extname": "",
 					"calltype": 2,
-					"helpline": "gm2_new_font(key,name,size,properties=normal,locale=\"\")",
+					"helpline": "gm2_new_font(key,name,size,properties=0,locale=\"\")",
 					"hidden": false,
 					"argtypes": null,
 					"returntype": 2

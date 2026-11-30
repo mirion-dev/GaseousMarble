@@ -196,12 +196,105 @@ namespace gm {
         return std::string{ pos == -1 ? path : path.substr(pos + 1) };
     }
 
+    export template <class T, auto Deleter, T Null = {}>
+    using Handle = wil::unique_any<T, decltype(Deleter), Deleter, wil::details::pointer_access_all, T, T, Null>;
+
+    export struct FromValue {
+        explicit FromValue() noexcept = default;
+    };
+
+    export constexpr FromValue from_value;
+
+    export template <std::unsigned_integral T, int... Sizes>
+        requires(std::numeric_limits<T>::digits == (... + Sizes) && (... && (Sizes > 0)))
+    class Packed {
+        static constexpr usize N{ sizeof...(Sizes) };
+        static constexpr auto OFFSETS{ [] noexcept {
+            int sum{};
+            return std::array{ std::exchange(sum, sum + Sizes)... };
+        }() };
+        static constexpr auto MASKS{ [] noexcept {
+            usize i{};
+            return std::array{
+                static_cast<T>(static_cast<T>(-1) >> (std::numeric_limits<T>::digits - Sizes) << OFFSETS[i++])...
+            };
+        }() };
+
+    public:
+        class Ref {
+            friend Packed;
+
+            T& _value;
+            usize _index;
+
+            Ref(T& value, usize index) noexcept
+                : _value{ value }, _index{ index } {}
+
+        public:
+            Ref(const Ref& value) noexcept = default;
+
+            Ref& operator=(Ref value) noexcept {
+                return *this = static_cast<T>(value);
+            }
+
+            Ref& operator=(T value) noexcept {
+                _value = _value & ~MASKS[_index] | value << OFFSETS[_index] & MASKS[_index];
+                return *this;
+            }
+
+            operator T() const noexcept {
+                return (_value & MASKS[_index]) >> OFFSETS[_index];
+            }
+        };
+
+    private:
+        T _value{};
+
+    public:
+        template <std::convertible_to<T>... Args>
+            requires(sizeof...(Args) <= N)
+        explicit(sizeof...(Args) == 1) Packed(Args&&... args) noexcept {
+            usize i{};
+            (..., (_value |= static_cast<T>(std::forward<Args>(args)) << OFFSETS[i] & MASKS[i], ++i));
+        }
+
+        Packed(FromValue, T value) noexcept
+            : _value{ value } {}
+
+        Ref operator[](usize index) noexcept {
+            assert(index < N);
+            return { _value, index };
+        }
+
+        T operator[](usize index) const noexcept {
+            assert(index < N);
+            return (_value & MASKS[index]) >> OFFSETS[index];
+        }
+
+        friend bool operator==(const Packed&, const Packed&) noexcept = default;
+
+        template <class Self>
+        auto& value(this Self& self) noexcept {
+            return self._value;
+        }
+
+        int offset(usize index) const noexcept {
+            assert(index < N);
+            return OFFSETS[index];
+        }
+
+        T mask(usize index) const noexcept {
+            assert(index < N);
+            return MASKS[index];
+        }
+    };
+
     export template <class H, class... Args>
     usize hash_combine(H&& hash, Args&&... values) noexcept {
         usize result{};
         return (
-            (result ^= std::forward<H>(hash)(std::forward<Args>(values)) + 0x9e3779b9 + (result << 6) + (result >> 2)),
-            ...
+            ...,
+            (result ^= std::forward<H>(hash)(std::forward<Args>(values)) + 0x9e3779b9 + (result << 6) + (result >> 2))
         );
     }
 
@@ -209,6 +302,11 @@ namespace gm {
         template <class T>
         usize operator()(const T& value) const noexcept {
             return std::hash<T>{}(value);
+        }
+
+        template <class T, int... Sizes>
+        usize operator()(const Packed<T, Sizes...>& value) const noexcept {
+            return Hash{}(value.value());
         }
 
         template <class T>
@@ -221,8 +319,5 @@ namespace gm {
             return Hash{}(value.get());
         }
     };
-
-    export template <class T, auto Deleter, T Null = {}>
-    using Handle = wil::unique_any<T, decltype(Deleter), Deleter, wil::details::pointer_access_all, T, T, Null>;
 
 }

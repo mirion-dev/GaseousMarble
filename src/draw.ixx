@@ -124,9 +124,10 @@ namespace gm {
             _state_block.reset();
         }
 
-        auto& option(this auto& self) noexcept {
+        template <class Self>
+        auto& option(this Self& self) noexcept {
             assert(self);
-            return std::forward_like<decltype(self)>(self._option);
+            return self._option;
         }
 
         void text(Eigen::Vector2f pos, std::wstring_view text) {

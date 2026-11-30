@@ -53,7 +53,14 @@ gm2_internal_new_font(Real raw_key, Real raw_name, Real raw_size, Real raw_prope
     }
 
     std::wstring name{ to_wstring(from_real(raw_name)) };
-    u16 properties{ saturating_cast<u16>(raw_properties, FontDesc{}.properties) };
+    FontDesc::Properties properties{ from_value, saturating_cast<u16>(raw_properties, 0) };
+    if (properties[0] == 0) {
+        properties[0] = DWRITE_FONT_WEIGHT_NORMAL;
+    }
+    if (properties[2] == 0) {
+        properties[2] = DWRITE_FONT_STRETCH_NORMAL;
+    }
+
     f32 size{ saturating_cast<f32>(raw_size) };
     std::wstring locale{ to_wstring(from_real(raw_locale)) };
     if (locale.empty()) {
@@ -61,8 +68,8 @@ gm2_internal_new_font(Real raw_key, Real raw_name, Real raw_size, Real raw_prope
     }
 
     FontDesc desc{ std::filesystem::is_regular_file(name)
-                       ? FontDesc::from(name, properties, size, locale)
-                       : FontDesc{ {}, std::move(name), properties, size, std::move(locale) } };
+                       ? FontDesc::from(name, size, properties, locale)
+                       : FontDesc{ {}, std::move(name), size, properties, std::move(locale) } };
     if (!desc.is_valid()) {
         throw std::invalid_argument{ "Invalid font description" };
     }
@@ -134,20 +141,49 @@ API Real gm2_internal_make_hsv(Real raw_hue, Real raw_saturation, Real raw_value
     ));
 }
 
-API Real gm2_set_alignment(Real raw_alignment) noexcept {
-    draw.option().alignment = saturating_cast<u8>(raw_alignment, 0) & DrawOption::ALIGNMENT_MASK;
+API Real gm2_set_text_direction(Real raw_text_direction) noexcept {
+    LayoutOption::Direction direction{ from_value, saturating_cast<u8>(raw_text_direction, 0) };
+    if (direction[0] == DWRITE_READING_DIRECTION_TOP_TO_BOTTOM) {
+        direction[0] = DWRITE_READING_DIRECTION_LEFT_TO_RIGHT;
+    } else if (direction[0] == DWRITE_READING_DIRECTION_BOTTOM_TO_TOP) {
+        direction[0] = DWRITE_READING_DIRECTION_RIGHT_TO_LEFT;
+    }
+
+    draw.option().direction[0] = direction[0];
+    return S_OK;
+}
+
+API Real gm2_set_par_direction(Real raw_par_direction) noexcept {
+    LayoutOption::Direction direction{ from_value, saturating_cast<u8>(raw_par_direction, 0) };
+    if (direction[1] == DWRITE_FLOW_DIRECTION_LEFT_TO_RIGHT) {
+        direction[1] = DWRITE_FLOW_DIRECTION_TOP_TO_BOTTOM;
+    } else if (direction[1] == DWRITE_FLOW_DIRECTION_RIGHT_TO_LEFT) {
+        direction[1] = DWRITE_FLOW_DIRECTION_BOTTOM_TO_TOP;
+    }
+
+    draw.option().direction[1] = direction[1];
+    return S_OK;
+}
+
+API Real gm2_set_direction(Real raw_direction) noexcept {
+    gm2_set_text_direction(raw_direction);
+    gm2_set_par_direction(raw_direction);
     return S_OK;
 }
 
 API Real gm2_set_text_alignment(Real raw_text_alignment) noexcept {
-    draw.option().alignment = draw.option().alignment & ~DrawOption::TEXT_ALIGNMENT_MASK
-                              | saturating_cast<u8>(raw_text_alignment, 0) & DrawOption::TEXT_ALIGNMENT_MASK;
+    draw.option().alignment[0] = LayoutOption::Alignment{ from_value, saturating_cast<u8>(raw_text_alignment, 0) }[0];
     return S_OK;
 }
 
 API Real gm2_set_par_alignment(Real raw_par_alignment) noexcept {
-    draw.option().alignment = draw.option().alignment & ~DrawOption::PAR_ALIGNMENT_MASK
-                              | saturating_cast<u8>(raw_par_alignment, 0) & DrawOption::PAR_ALIGNMENT_MASK;
+    draw.option().alignment[1] = LayoutOption::Alignment{ from_value, saturating_cast<u8>(raw_par_alignment, 0) }[1];
+    return S_OK;
+}
+
+API Real gm2_set_alignment(Real raw_alignment) noexcept {
+    gm2_set_text_alignment(raw_alignment);
+    gm2_set_par_alignment(raw_alignment);
     return S_OK;
 }
 
@@ -161,33 +197,8 @@ API Real gm2_set_word_wrapping(Real raw_word_wrapping) noexcept {
     return S_OK;
 }
 
-API Real gm2_set_text_direction(Real raw_text_direction) noexcept {
-    int direction{ saturating_cast<u8>(raw_text_direction, 0) & DrawOption::TEXT_DIRECTION_MASK };
-    if (direction == DWRITE_READING_DIRECTION_TOP_TO_BOTTOM) {
-        direction = DWRITE_READING_DIRECTION_LEFT_TO_RIGHT;
-    } else if (direction == DWRITE_READING_DIRECTION_BOTTOM_TO_TOP) {
-        direction = DWRITE_READING_DIRECTION_RIGHT_TO_LEFT;
-    }
-
-    draw.option().direction = draw.option().direction & ~DrawOption::TEXT_DIRECTION_MASK | direction;
-    return S_OK;
-}
-
-API Real gm2_set_par_direction(Real raw_par_direction) noexcept {
-    int direction{ saturating_cast<u8>(raw_par_direction, 0) & DrawOption::PAR_DIRECTION_MASK };
-    if (direction == DWRITE_FLOW_DIRECTION_LEFT_TO_RIGHT) {
-        direction = DWRITE_FLOW_DIRECTION_TOP_TO_BOTTOM;
-    } else if (direction == DWRITE_FLOW_DIRECTION_RIGHT_TO_LEFT) {
-        direction = DWRITE_FLOW_DIRECTION_BOTTOM_TO_TOP;
-    }
-
-    draw.option().direction = draw.option().direction & ~DrawOption::PAR_DIRECTION_MASK | direction;
-    return S_OK;
-}
-
-API Real gm2_set_direction(Real raw_direction) noexcept {
-    gm2_set_text_direction(raw_direction);
-    gm2_set_par_direction(raw_direction);
+API Real gm2_set_trimming(Real raw_trimming) noexcept {
+    draw.option().trimming = static_cast<DWRITE_TRIMMING_GRANULARITY>(saturating_cast<u8>(raw_trimming, 0));
     return S_OK;
 }
 
@@ -196,10 +207,17 @@ API Real gm2_set_tab_spacing(Real raw_tab_spacing) noexcept {
     return S_OK;
 }
 
-API Real gm2_set_trimming(Real raw_trimming) noexcept {
-    draw.option().trimming = static_cast<DWRITE_TRIMMING_GRANULARITY>(saturating_cast<u8>(raw_trimming, 0));
+API Real gm2_set_font(StringRef raw_key) noexcept try {
+    auto iter{ id_map.find(raw_key) };
+    if (iter == id_map.end()) {
+        throw std::invalid_argument{ "Font not found" };
+    }
+
+    draw.option().font_manager = &font_manager;
+    draw.option().font_id = iter->second;
     return S_OK;
 }
+GM_CATCH_RETURN()
 
 API Real gm2_set_max_width(Real raw_max_width) noexcept {
     f32 max_width{ saturating_cast<f32>(raw_max_width) };
@@ -226,18 +244,6 @@ API Real gm2_set_max_size(Real raw_max_width, Real raw_max_height) noexcept {
     gm2_set_max_height(raw_max_height);
     return S_OK;
 }
-
-API Real gm2_set_font(StringRef raw_key) noexcept try {
-    auto iter{ id_map.find(raw_key) };
-    if (iter == id_map.end()) {
-        throw std::invalid_argument{ "Font not found" };
-    }
-
-    draw.option().font_manager = &font_manager;
-    draw.option().font_id = iter->second;
-    return S_OK;
-}
-GM_CATCH_RETURN()
 
 API Real gm2_set_letter_spacing(Real raw_letter_spacing) noexcept {
     draw.option().letter_spacing = saturating_cast<f32>(raw_letter_spacing);
@@ -367,11 +373,11 @@ API Real gm2_get_aabb_height(StringRef raw_text) noexcept try {
 GM_CATCH_RETURN()
 
 API Real gm2_get_text_alignment() noexcept {
-    return draw.option().alignment & DrawOption::TEXT_ALIGNMENT_MASK;
+    return draw.option().alignment[0] << draw.option().alignment.offset(0);
 }
 
 API Real gm2_get_par_alignment() noexcept {
-    return draw.option().alignment & DrawOption::PAR_ALIGNMENT_MASK;
+    return draw.option().alignment[1] << draw.option().alignment.offset(1);
 }
 
 API Real gm2_get_word_wrapping() noexcept {
@@ -379,11 +385,11 @@ API Real gm2_get_word_wrapping() noexcept {
 }
 
 API Real gm2_get_text_direction() noexcept {
-    return draw.option().direction & DrawOption::TEXT_DIRECTION_MASK;
+    return draw.option().direction[0] << draw.option().direction.offset(0);
 }
 
 API Real gm2_get_par_direction() noexcept {
-    return draw.option().direction & DrawOption::PAR_DIRECTION_MASK;
+    return draw.option().direction[1] << draw.option().direction.offset(1);
 }
 
 API Real gm2_get_tab_spacing() noexcept {
@@ -416,17 +422,17 @@ API StringRef gm2_get_font_name() noexcept {
 
 API Real gm2_get_font_weight() noexcept {
     Font* font{ draw.option().font() };
-    return font == nullptr ? -1 : font->desc.properties & FontDesc::WEIGHT_MASK;
+    return font == nullptr ? -1 : font->desc.properties[0] << font->desc.properties.offset(0);
 }
 
 API Real gm2_get_font_style() noexcept {
     Font* font{ draw.option().font() };
-    return font == nullptr ? -1 : font->desc.properties & FontDesc::STYLE_MASK;
+    return font == nullptr ? -1 : font->desc.properties[1] << font->desc.properties.offset(1);
 }
 
 API Real gm2_get_font_stretch() noexcept {
     Font* font{ draw.option().font() };
-    return font == nullptr ? -1 : font->desc.properties & FontDesc::STRETCH_MASK;
+    return font == nullptr ? -1 : font->desc.properties[2] << font->desc.properties.offset(2);
 }
 
 API Real gm2_get_font_size() noexcept {

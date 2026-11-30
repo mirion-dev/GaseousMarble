@@ -1,5 +1,5 @@
 #define gm2_new_font
-var arg3{ arg3 = gm2_font_weight_normal | gm2_font_style_normal | gm2_font_stretch_normal }
+var arg3{ arg3 = 0 }
 var arg4{ arg4 = "" }
 if (argument_count >= 4) {
     arg3 = argument[3]

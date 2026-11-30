@@ -121,42 +121,33 @@ namespace gm {
     };
 
     export struct LayoutOption {
+        using Direction = Packed<u8, 2, 2, 4>;
+        using Alignment = Packed<u8, 2, 2, 4>;
+
         static constexpr f32 INFINITY_{ 1e5 };
 
-        static constexpr u8 TEXT_ALIGNMENT_MASK{ 0x3 };
-        static constexpr int TEXT_ALIGNMENT_OFFSET{};
-        static constexpr u8 PAR_ALIGNMENT_MASK{ 0xc };
-        static constexpr int PAR_ALIGNMENT_OFFSET{ 2 };
-        static constexpr u8 ALIGNMENT_MASK{ 0xf };
-
-        static constexpr u8 TEXT_DIRECTION_MASK{ 0x3 };
-        static constexpr int TEXT_DIRECTION_OFFSET{};
-        static constexpr u8 PAR_DIRECTION_MASK{ 0xc };
-        static constexpr int PAR_DIRECTION_OFFSET{ 2 };
-        static constexpr u8 DIRECTION_MASK{ 0xf };
-
         // [IDWriteTextFormat]
-        u8 alignment{};
+        // UNSUPPORTED: Enumerators used for vertical writing mode
+        Direction direction;
+        Alignment alignment;
         // UNSUPPORTED: `WRAP`; `EMERGENCY_BREAK` and `WHOLE_WORD` are more specific
         DWRITE_WORD_WRAPPING word_wrapping{ DWRITE_WORD_WRAPPING_WHOLE_WORD };
-        // UNSUPPORTED: Enumerators used for vertical writing mode
-        u8 direction{};
-        f32 tab_spacing{ 48 };
-        // UNSUPPORTED: `trimmingSign`; inline object
-        // UNSUPPORTED: Delimiters
+        // UNSUPPORTED: `trimmingOptions.{delimiter,delimiterCount}`
+        // UNSUPPORTED: `trimmingSign`                              ; inline object
         DWRITE_TRIMMING_GRANULARITY trimming{};
+        f32 tab_spacing{ 48 };
 
         // [IDWriteTextLayout]
-        Eigen::Vector2f max_size{ 0, 0 };
         FontManager* font_manager{};
         usize font_id{ static_cast<usize>(-1) };
+        Eigen::Vector2f max_size{ 0, 0 };
         // UNSUPPORTED: `Underline`, `Strikethrough`, `Strikethrough`; decorations
         // UNSUPPORTED: `InlineObject`
         // UNSUPPORTED: `Typography`                                 ; advanced typography properties
 
         // [IDWriteTextLayout1]
-        // UNSUPPORTED: `PairKerning`; advanced typography property
         f32 letter_spacing{}; // Simulated by `CharacterSpacing`
+        // UNSUPPORTED: `PairKerning`; advanced typography property
 
         // [IDWriteTextLayout2]
         // UNSUPPORTED: `VerticalGlyphOrientation`                            ; used for vertical writing mode
@@ -174,19 +165,19 @@ namespace gm {
         // UNSUPPORTED: `AutomaticFontAxes`; VF
 
         DWRITE_TEXT_ALIGNMENT text_alignment() const noexcept {
-            return static_cast<DWRITE_TEXT_ALIGNMENT>((alignment & TEXT_ALIGNMENT_MASK) >> TEXT_ALIGNMENT_OFFSET);
+            return static_cast<DWRITE_TEXT_ALIGNMENT>(alignment[0]);
         }
 
         DWRITE_PARAGRAPH_ALIGNMENT par_alignment() const noexcept {
-            return static_cast<DWRITE_PARAGRAPH_ALIGNMENT>((alignment & PAR_ALIGNMENT_MASK) >> PAR_ALIGNMENT_OFFSET);
+            return static_cast<DWRITE_PARAGRAPH_ALIGNMENT>(alignment[1]);
         }
 
         DWRITE_READING_DIRECTION text_direction() const noexcept {
-            return static_cast<DWRITE_READING_DIRECTION>((direction & TEXT_DIRECTION_MASK) >> TEXT_DIRECTION_OFFSET);
+            return static_cast<DWRITE_READING_DIRECTION>(direction[0]);
         }
 
         DWRITE_FLOW_DIRECTION par_direction() const noexcept {
-            return static_cast<DWRITE_FLOW_DIRECTION>((direction & PAR_DIRECTION_MASK) >> PAR_DIRECTION_OFFSET);
+            return static_cast<DWRITE_FLOW_DIRECTION>(direction[1]);
         }
 
         bool is_box_model() const noexcept {
@@ -198,16 +189,16 @@ namespace gm {
         }
 
         bool is_valid() const noexcept {
-            return alignment <= ALIGNMENT_MASK
-                   && word_wrapping != DWRITE_WORD_WRAPPING_WRAP
-                   && direction <= DIRECTION_MASK
+            return (direction.value() & direction.mask(2)) == 0
                    && text_direction() != DWRITE_READING_DIRECTION_TOP_TO_BOTTOM
                    && text_direction() != DWRITE_READING_DIRECTION_BOTTOM_TO_TOP
                    && par_direction() != DWRITE_FLOW_DIRECTION_LEFT_TO_RIGHT
                    && par_direction() != DWRITE_FLOW_DIRECTION_RIGHT_TO_LEFT
+                   && (alignment.value() & alignment.mask(2)) == 0
+                   && word_wrapping != DWRITE_WORD_WRAPPING_WRAP
                    && tab_spacing >= 0
-                   && (max_size.array() >= 0).all()
                    && font() != nullptr
+                   && (max_size.array() >= 0).all()
                    && line_spacing_type != DWRITE_LINE_SPACING_METHOD_DEFAULT
                    && line_height >= 0;
         }
@@ -280,11 +271,11 @@ namespace gm {
             Eigen::Vector2f pos{ 0, 0 };
 
             // [IDWriteTextFormat]
+            GM_THROW_IF_FAILED(layout->SetReadingDirection(spec.option.text_direction()));
+            GM_THROW_IF_FAILED(layout->SetFlowDirection(spec.option.par_direction()));
             GM_THROW_IF_FAILED(layout->SetTextAlignment(spec.option.text_alignment()));
             GM_THROW_IF_FAILED(layout->SetParagraphAlignment(spec.option.par_alignment()));
             GM_THROW_IF_FAILED(layout->SetWordWrapping(spec.option.word_wrapping));
-            GM_THROW_IF_FAILED(layout->SetReadingDirection(spec.option.text_direction()));
-            GM_THROW_IF_FAILED(layout->SetFlowDirection(spec.option.par_direction()));
             GM_THROW_IF_FAILED(layout->SetIncrementalTabStop(spec.option.tab_spacing));
 
             DWRITE_TRIMMING trimming{ spec.option.trimming };
@@ -367,12 +358,12 @@ namespace gm {
                 return hash_combine(
                     Hash{},
                     value.alignment,
-                    value.word_wrapping,
                     value.direction,
-                    value.tab_spacing,
+                    value.word_wrapping,
                     value.trimming,
-                    value.max_size,
+                    value.tab_spacing,
                     value.font_id,
+                    value.max_size,
                     value.letter_spacing,
                     value.line_spacing_type,
                     value.line_height,
