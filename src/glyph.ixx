@@ -21,7 +21,7 @@ namespace gm {
 
     class TextureLock {
         wil::com_ptr<IDirect3DTexture8> _texture;
-        std::mdspan<u32, std::dextents<usize, 2>, std::layout_stride> _data;
+        std::mdspan<u8, std::dextents<usize, 2>, std::layout_stride> _data;
 
     public:
         TextureLock() noexcept = default;
@@ -36,8 +36,8 @@ namespace gm {
             GM_THROW_IF_FAILED(texture->LockRect(0, &lock, nullptr, D3DLOCK_NO_DIRTY_UPDATE));
 
             _texture = texture;
-            _data = { static_cast<u32*>(lock.pBits),
-                      { std::extents{ desc.Height, desc.Width }, std::array{ lock.Pitch / sizeof(u32), 1uz } } };
+            _data = { static_cast<u8*>(lock.pBits),
+                      { std::extents{ desc.Height, desc.Width }, std::array{ static_cast<usize>(lock.Pitch), 1uz } } };
         }
 
         TextureLock(TextureLock&& other) noexcept {
@@ -83,14 +83,12 @@ namespace gm {
 
             if (!flipped) {
                 for (usize j{}; j < size.y(); ++j) {
-                    for (usize i{}; i < size.x(); ++i) {
-                        _data[pos.y() + j, pos.x() + i] = D3DCOLOR_RGBA(0xff, 0xff, 0xff, (data[j, i]));
-                    }
+                    std::ranges::copy_n(&data[j, 0], size.x(), &_data[pos.y() + j, pos.x()]);
                 }
             } else {
                 for (usize j{}; j < size.y(); ++j) {
                     for (usize i{}; i < size.x(); ++i) {
-                        _data[pos.y() + j, pos.x() + i] = D3DCOLOR_RGBA(0xff, 0xff, 0xff, (data[i, size.y() - 1 - j]));
+                        _data[pos.y() + j, pos.x() + i] = data[i, size.y() - 1 - j];
                     }
                 }
             }
@@ -228,7 +226,7 @@ namespace gm {
                             _option.texture_size.y(),
                             1,
                             0,
-                            D3DFMT_A8R8G8B8,
+                            D3DFMT_A8,
                             D3DPOOL_MANAGED,
                             &texture
                         )
