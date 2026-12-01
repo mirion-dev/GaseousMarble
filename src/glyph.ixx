@@ -64,10 +64,16 @@ namespace gm {
             std::ranges::swap(left._data, right._data);
         }
 
-        void update(Eigen::Vector2<usize> pos, const std::mdspan<u8, std::dextents<usize, 2>>& data) const {
+        void update(
+            Eigen::Vector2<usize> pos, const std::mdspan<u8, std::dextents<usize, 2>>& data, bool flipped = false
+        ) const {
             assert(*this);
 
             Eigen::Vector2<usize> size{ data.extents().extent(1), data.extents().extent(0) };
+            if (flipped) {
+                size.reverseInPlace();
+            }
+
             Eigen::Vector2<usize> end{ pos + size };
             RECT rect{ static_cast<isize>(pos.x()),
                        static_cast<isize>(pos.y()),
@@ -75,9 +81,17 @@ namespace gm {
                        static_cast<isize>(end.y()) };
             GM_THROW_IF_FAILED(_texture->AddDirtyRect(&rect));
 
-            for (usize j{}; j < size.y(); ++j) {
-                for (usize i{}; i < size.x(); ++i) {
-                    _data[pos.y() + j, pos.x() + i] = D3DCOLOR_RGBA(0xff, 0xff, 0xff, (data[j, i]));
+            if (!flipped) {
+                for (usize j{}; j < size.y(); ++j) {
+                    for (usize i{}; i < size.x(); ++i) {
+                        _data[pos.y() + j, pos.x() + i] = D3DCOLOR_RGBA(0xff, 0xff, 0xff, (data[j, i]));
+                    }
+                }
+            } else {
+                for (usize j{}; j < size.y(); ++j) {
+                    for (usize i{}; i < size.x(); ++i) {
+                        _data[pos.y() + j, pos.x() + i] = D3DCOLOR_RGBA(0xff, 0xff, 0xff, (data[i, size.y() - 1 - j]));
+                    }
                 }
             }
         }
@@ -95,6 +109,7 @@ namespace gm {
         Eigen::Vector2<usize> start{ 0, 0 };
         Eigen::Vector2<usize> end{ 0, 0 };
         Eigen::Vector2<isize> offset{ 0, 0 };
+        bool flipped{};
     };
 
     export struct GlyphSpec : GlyphDesc {
@@ -114,7 +129,7 @@ namespace gm {
         std::unordered_map<GlyphDesc, GlyphMeta, Hash> _data;
         usize _texture_num{};
         wil::com_ptr<IDirect3DTexture8> _current_texture;
-        rectpack2D::empty_spaces<false> _current_bin{ {} };
+        rectpack2D::empty_spaces<true> _current_bin{ {} };
 
     public:
         GlyphAtlas() noexcept = default;
@@ -188,7 +203,8 @@ namespace gm {
                     continue;
                 }
 
-                if ((size.array() > _option.texture_size.array()).any()) {
+                if ((size.array() > _option.texture_size.array()).any()
+                    && (size.reverse().array() > _option.texture_size.array()).any()) {
                     throw std::runtime_error{ "Glyph too large" };
                 }
 
@@ -225,20 +241,30 @@ namespace gm {
                     insert_result = bin.insert({ static_cast<isize>(size.x()), static_cast<isize>(size.y()) });
                 }
 
-                Eigen::Vector2<usize> pos{ static_cast<usize>(insert_result->x), static_cast<usize>(insert_result->y) };
                 if (!lock) {
                     lock = _current_texture;
                 }
-                lock.update(pos, std::mdspan{ alpha.data(), size.y(), size.x() });
+
+                Eigen::Vector2<usize> pos{ static_cast<usize>(insert_result->x), static_cast<usize>(insert_result->y) };
+                lock.update(pos, std::mdspan{ alpha.data(), size.y(), size.x() }, insert_result->flipped);
+                if (insert_result->flipped) {
+                    size.reverseInPlace();
+                }
 
                 _texture_num = texture_num;
                 _current_texture = texture;
                 _current_bin = std::move(bin);
 
-                result.push_back(
-                    &_data.try_emplace(static_cast<GlyphDesc>(spec), _current_texture, pos, pos + size, start)
-                         .first->second
-                );
+                result.push_back(&_data
+                                      .try_emplace(
+                                          static_cast<GlyphDesc>(spec),
+                                          _current_texture,
+                                          pos,
+                                          pos + size,
+                                          start,
+                                          insert_result->flipped
+                                      )
+                                      .first->second);
             }
 
             return result;
