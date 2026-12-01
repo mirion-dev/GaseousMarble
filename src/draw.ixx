@@ -169,7 +169,7 @@ namespace gm {
 
                 Eigen::Vector2f start{ glyph.pos + meta->offset.cast<f32>() };
                 Eigen::Vector2<usize> size{ meta->end - meta->start };
-                if (meta->flipped) {
+                if (meta->is_sideways) {
                     size.reverseInPlace();
                 }
 
@@ -188,7 +188,7 @@ namespace gm {
                 for (usize i{}; i < vertices.size(); ++i) {
                     Eigen::Vector2f corner{ transform * aabb.corner(static_cast<Eigen::AlignedBox2f::CornerType>(i)) };
                     Eigen::Vector2f uv{
-                        uv_aabb.corner(static_cast<Eigen::AlignedBox2f::CornerType>(UV_CORNERS[meta->flipped][i]))
+                        uv_aabb.corner(static_cast<Eigen::AlignedBox2f::CornerType>(UV_CORNERS[meta->is_sideways][i]))
                     };
                     Eigen::Vector2f factor{ norm_aabb.corner(static_cast<Eigen::AlignedBox2f::CornerType>(i)) };
                     u32 color{ with_opacity(

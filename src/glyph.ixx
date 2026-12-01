@@ -65,12 +65,12 @@ namespace gm {
         }
 
         void update(
-            Eigen::Vector2<usize> pos, const std::mdspan<u8, std::dextents<usize, 2>>& data, bool flipped = false
+            Eigen::Vector2<usize> pos, const std::mdspan<u8, std::dextents<usize, 2>>& data, bool is_sideways = false
         ) const {
             assert(*this);
 
             Eigen::Vector2<usize> size{ data.extents().extent(1), data.extents().extent(0) };
-            if (flipped) {
+            if (is_sideways) {
                 size.reverseInPlace();
             }
 
@@ -81,7 +81,7 @@ namespace gm {
                        static_cast<isize>(end.y()) };
             GM_THROW_IF_FAILED(_texture->AddDirtyRect(&rect));
 
-            if (!flipped) {
+            if (!is_sideways) {
                 for (usize j{}; j < size.y(); ++j) {
                     std::ranges::copy_n(&data[j, 0], size.x(), &_data[pos.y() + j, pos.x()]);
                 }
@@ -107,7 +107,7 @@ namespace gm {
         Eigen::Vector2<usize> start{ 0, 0 };
         Eigen::Vector2<usize> end{ 0, 0 };
         Eigen::Vector2<isize> offset{ 0, 0 };
-        bool flipped{};
+        bool is_sideways{};
     };
 
     export struct GlyphSpec : GlyphDesc {
