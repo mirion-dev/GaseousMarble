@@ -8,14 +8,61 @@ gm2_new_font("default", "default.ttf", 18)
 gm2_set_font("default")
 gm2_save_options("")
 
+page  = 0
+total = 5
+#define KeyPress_32
+/*"/*'/**//* YYD ACTION
+lib_id=1
+action_id=603
+applies_to=self
+*/
+if (!keyboard_check(vk_shift)) {
+    page = (page + 1) mod total
+} else {
+    page = (page - 1 + total) mod total
+}
+#define KeyPress_49
+/*"/*'/**//* YYD ACTION
+lib_id=1
+action_id=603
+applies_to=self
+*/
 page = 0
+#define KeyPress_50
+/*"/*'/**//* YYD ACTION
+lib_id=1
+action_id=603
+applies_to=self
+*/
+page = 1
+#define KeyPress_51
+/*"/*'/**//* YYD ACTION
+lib_id=1
+action_id=603
+applies_to=self
+*/
+page = 2
+#define KeyPress_52
+/*"/*'/**//* YYD ACTION
+lib_id=1
+action_id=603
+applies_to=self
+*/
+page = 3
+#define KeyPress_53
+/*"/*'/**//* YYD ACTION
+lib_id=1
+action_id=603
+applies_to=self
+*/
+page = 4
 #define Draw_0
 /*"/*'/**//* YYD ACTION
 lib_id=1
 action_id=603
 applies_to=self
 */
-gm2_draw_text(0, 0, "FPS: " + string(fps))
+gm2_draw_text(0, 0, "FPS: " + string(fps) + chr(10) + "Page: " + string(page + 1) + " / " + string(total))
 
 var title_height{ title_height = room_height / 2 * .2 }
 var table_padding{ table_padding = room_width / 2 * .05 }
