@@ -18,6 +18,9 @@ bool is_equal(T num1, T num2) noexcept {
            < std::numeric_limits<T>::epsilon() * 8 * std::max({ std::abs(num1), std::abs(num2), T{ 1 } });
 }
 
+template <class T, int... Sizes>
+concept packable = requires { typename Packed<T, Sizes...>; };
+
 TEST_SUITE("gm2") {
     TEST_CASE("utils") {
         SUBCASE("saturating_cast") {
@@ -188,6 +191,132 @@ TEST_SUITE("gm2") {
             CHECK(filename("C:/path/to/file.txt") == "file.txt");
             CHECK(filename("C:\\path\\to\\file.txt") == "file.txt");
             CHECK(filename(std::source_location::current().file_name()) == "utils.cpp");
+        }
+
+        SUBCASE("Packed") {
+            using PackedU8 = Packed<u8, 2, 2, 4>;
+            using PackedU16 = Packed<u16, 10, 2, 4>;
+
+            CHECK(packable<u8, 8>);
+            CHECK(packable<u8, 2, 2, 4>);
+            CHECK(packable<u16, 10, 2, 4>);
+            CHECK(packable<u32, 32>);
+            CHECK(packable<u64, 1, 31, 32>);
+            CHECK(!packable<i8, 8>);
+            CHECK(!packable<f32, 32>);
+            CHECK(!packable<u8, 7>);
+            CHECK(!packable<u8, 9>);
+            CHECK(!packable<u8, 4, 4, 0>);
+            CHECK(!packable<u8, 10, -2>);
+
+            CHECK(std::constructible_from<PackedU8>);
+            CHECK(std::constructible_from<PackedU8, u8>);
+            CHECK(!std::convertible_to<u8, PackedU8>);
+            CHECK(std::constructible_from<PackedU8, u8, u8>);
+            CHECK(std::constructible_from<PackedU8, u8, u8, u8>);
+            CHECK(!std::constructible_from<PackedU8, u8, u8, u8, u8>);
+
+            PackedU8 arg0;
+            CHECK(std::same_as<decltype(arg0.value()), u8&>);
+            CHECK(arg0.offset(0) == 0);
+            CHECK(arg0.offset(1) == 2);
+            CHECK(arg0.offset(2) == 4);
+            CHECK(arg0.mask(0) == 0x03);
+            CHECK(arg0.mask(1) == 0x0c);
+            CHECK(arg0.mask(2) == 0xf0);
+            CHECK(arg0.value() == 0);
+            CHECK(arg0[0] == 0);
+            CHECK(arg0[1] == 0);
+            CHECK(arg0[2] == 0);
+
+            PackedU8 arg1{ 3 };
+            CHECK(arg1.value() == 0x03);
+            CHECK(arg1[0] == 3);
+            CHECK(arg1[1] == 0);
+            CHECK(arg1[2] == 0);
+
+            PackedU8 arg2{ 1, 2 };
+            CHECK(arg2.value() == 0x09);
+            CHECK(arg2[0] == 1);
+            CHECK(arg2[1] == 2);
+            CHECK(arg2[2] == 0);
+
+            PackedU8 arg3{ 1, 2, 10 };
+            CHECK(arg3.value() == 0xa9);
+            CHECK(arg3[0] == 1);
+            CHECK(arg3[1] == 2);
+            CHECK(arg3[2] == 10);
+
+            PackedU8 masked{ 0xff, 0, 0xff };
+            CHECK(masked.value() == 0xf3);
+            CHECK(masked[0] == 3);
+            CHECK(masked[1] == 0);
+            CHECK(masked[2] == 15);
+
+            PackedU8 raw{ from_value, 0xa9 };
+            CHECK(raw.value() == 0xa9);
+            CHECK(raw[0] == 1);
+            CHECK(raw[1] == 2);
+            CHECK(raw[2] == 10);
+            CHECK(raw == arg3);
+            CHECK(raw != arg2);
+
+            {
+                PackedU8 packed{ 1, 2, 10 };
+                packed[1] = 3;
+                CHECK(packed.value() == 0xad);
+                CHECK(packed[0] == 1);
+                CHECK(packed[1] == 3);
+                CHECK(packed[2] == 10);
+            }
+
+            {
+                PackedU8 packed{ 1, 0, 10 };
+                packed[1] = 0xff;
+                CHECK(packed.value() == 0xad);
+                CHECK(packed[0] == 1);
+                CHECK(packed[1] == 3);
+                CHECK(packed[2] == 10);
+            }
+
+            {
+                PackedU8 packed{ 1, 2, 10 };
+                packed[0] = packed[2] = 14;
+                CHECK(packed.value() == 0xea);
+                CHECK(packed[0] == 2);
+                CHECK(packed[1] == 2);
+                CHECK(packed[2] == 14);
+            }
+
+            {
+                PackedU8 packed{ 1, 2, 10 };
+                packed[1] = packed[1];
+                CHECK(packed.value() == 0xa9);
+                CHECK(packed[0] == 1);
+                CHECK(packed[1] == 2);
+                CHECK(packed[2] == 10);
+            }
+
+            {
+                PackedU8 packed{ 1, 2, 10 };
+                packed.value() = 0x96;
+                CHECK(packed[0] == 2);
+                CHECK(packed[1] == 1);
+                CHECK(packed[2] == 9);
+            }
+
+            const PackedU16 const_packed{ 400, 2, 5 };
+            CHECK(std::same_as<decltype(const_packed.value()), const u16&>);
+            CHECK(const_packed.offset(0) == 0);
+            CHECK(const_packed.offset(1) == 10);
+            CHECK(const_packed.offset(2) == 12);
+            CHECK(const_packed.mask(0) == 0x03ff);
+            CHECK(const_packed.mask(1) == 0x0c00);
+            CHECK(const_packed.mask(2) == 0xf000);
+            CHECK(const_packed.value() == 0x5990);
+            CHECK(const_packed[0] == 400);
+            CHECK(const_packed[1] == 2);
+            CHECK(const_packed[2] == 5);
         }
     }
 }
