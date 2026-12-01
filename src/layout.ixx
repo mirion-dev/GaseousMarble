@@ -24,7 +24,6 @@ namespace gm {
         Eigen::Vector2f pos;
     };
 
-    // UNSUPPORTED: `DWRITE_GLYPH_RUN::isSideways`; used for vertical writing mode
     class LayoutCollector : public winrt::implements<LayoutCollector, env::DwTextRenderer> {
     public:
         STDMETHODIMP IsPixelSnappingDisabled(void* client_drawing_context, BOOL* is_disabled) noexcept override {
@@ -46,6 +45,86 @@ namespace gm {
             void* client_drawing_context,
             FLOAT baseline_origin_x,
             FLOAT baseline_origin_y,
+            DWRITE_MEASURING_MODE measuring_mode,
+            const DWRITE_GLYPH_RUN* glyph_run,
+            const DWRITE_GLYPH_RUN_DESCRIPTION* glyph_run_description,
+            IUnknown* client_drawing_effect
+        ) noexcept override {
+            return DrawGlyphRun(
+                client_drawing_context,
+                baseline_origin_x,
+                baseline_origin_y,
+                DWRITE_GLYPH_ORIENTATION_ANGLE_0_DEGREES,
+                measuring_mode,
+                glyph_run,
+                glyph_run_description,
+                client_drawing_effect
+            );
+        }
+
+        STDMETHODIMP DrawUnderline(
+            void* client_drawing_context,
+            FLOAT baseline_origin_x,
+            FLOAT baseline_origin_y,
+            const DWRITE_UNDERLINE* underline,
+            IUnknown* client_drawing_effect
+        ) noexcept override {
+            return DrawUnderline(
+                client_drawing_context,
+                baseline_origin_x,
+                baseline_origin_y,
+                DWRITE_GLYPH_ORIENTATION_ANGLE_0_DEGREES,
+                underline,
+                client_drawing_effect
+            );
+        }
+
+        STDMETHODIMP DrawStrikethrough(
+            void* client_drawing_context,
+            FLOAT baseline_origin_x,
+            FLOAT baseline_origin_y,
+            const DWRITE_STRIKETHROUGH* strikethrough,
+            IUnknown* client_drawing_effect
+        ) noexcept override {
+            return DrawStrikethrough(
+                client_drawing_context,
+                baseline_origin_x,
+                baseline_origin_y,
+                DWRITE_GLYPH_ORIENTATION_ANGLE_0_DEGREES,
+                strikethrough,
+                client_drawing_effect
+            );
+        }
+
+        STDMETHODIMP
+        DrawInlineObject(
+            void* client_drawing_context,
+            FLOAT origin_x,
+            FLOAT origin_y,
+            IDWriteInlineObject* inline_object,
+            BOOL is_sideways,
+            BOOL is_right_to_left,
+            IUnknown* client_drawing_effect
+        ) noexcept override {
+            return DrawInlineObject(
+                client_drawing_context,
+                origin_x,
+                origin_y,
+                DWRITE_GLYPH_ORIENTATION_ANGLE_0_DEGREES,
+                inline_object,
+                is_sideways,
+                is_right_to_left,
+                client_drawing_effect
+            );
+        }
+
+        // UNSUPPORTED: `orientationAngle`    ; used for vertical writing
+        // UNSUPPORTED: `glyph_run.isSideways`; used for vertical writing
+        STDMETHODIMP DrawGlyphRun(
+            void* client_drawing_context,
+            FLOAT baseline_origin_x,
+            FLOAT baseline_origin_y,
+            DWRITE_GLYPH_ORIENTATION_ANGLE orientation_angle,
             DWRITE_MEASURING_MODE measuring_mode,
             const DWRITE_GLYPH_RUN* glyph_run,
             const DWRITE_GLYPH_RUN_DESCRIPTION* glyph_run_description,
@@ -106,16 +185,38 @@ namespace gm {
             return S_OK;
         }
 
-        STDMETHODIMP
-        DrawInlineObject(void*, FLOAT, FLOAT, IDWriteInlineObject*, BOOL, BOOL, IUnknown*) noexcept override {
+        STDMETHODIMP DrawUnderline(
+            void* client_drawing_context,
+            FLOAT baseline_origin_x,
+            FLOAT baseline_origin_y,
+            DWRITE_GLYPH_ORIENTATION_ANGLE orientation_angle,
+            const DWRITE_UNDERLINE* underline,
+            IUnknown* client_drawing_effect
+        ) noexcept override {
             return S_OK;
         }
 
-        STDMETHODIMP DrawStrikethrough(void*, FLOAT, FLOAT, const DWRITE_STRIKETHROUGH*, IUnknown*) noexcept override {
+        STDMETHODIMP DrawStrikethrough(
+            void* client_drawing_context,
+            FLOAT baseline_origin_x,
+            FLOAT baseline_origin_y,
+            DWRITE_GLYPH_ORIENTATION_ANGLE orientation_angle,
+            const DWRITE_STRIKETHROUGH* strikethrough,
+            IUnknown* client_drawing_effect
+        ) noexcept override {
             return S_OK;
         }
 
-        STDMETHODIMP DrawUnderline(void*, FLOAT, FLOAT, const DWRITE_UNDERLINE*, IUnknown*) noexcept override {
+        STDMETHODIMP DrawInlineObject(
+            void* client_drawing_context,
+            FLOAT origin_x,
+            FLOAT origin_y,
+            DWRITE_GLYPH_ORIENTATION_ANGLE orientation_angle,
+            IDWriteInlineObject* inline_object,
+            BOOL is_sideways,
+            BOOL is_right_to_left,
+            IUnknown* client_drawing_effect
+        ) noexcept override {
             return S_OK;
         }
     };

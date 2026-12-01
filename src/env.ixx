@@ -139,8 +139,7 @@ namespace gm::env {
         using DwFontCollection = IDWriteFontCollection2;
         using DwLocalizedStrings = IDWriteLocalizedStrings;
         using DwGlyphRunAnalysis = IDWriteGlyphRunAnalysis;
-        // UNSUPPORTED: `IDWriteTextRenderer1::orientationAngle`; used for vertical writing mode
-        using DwTextRenderer = IDWriteTextRenderer;
+        using DwTextRenderer = IDWriteTextRenderer1;
         using DwTextFormat = IDWriteTextFormat3;
         using DwTextLayout = IDWriteTextLayout4;
     }
