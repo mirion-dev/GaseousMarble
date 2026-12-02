@@ -89,13 +89,15 @@ Add a font from system fonts or font files.
 
 Remove a font.
 
-<h2><code>gm2_draw_text(x, y, text)</code><br />
+<h2><code>gm2_draw_text(x, y, text, color?)</code><br />
 <code>gm2_get_aabb_x(text)</code><br />
 <code>gm2_get_aabb_y(text)</code><br />
 <code>gm2_get_aabb_width(text)</code><br />
 <code>gm2_get_aabb_height(text)</code></h2>
 
-Draw a UTF-8 text or get its layout AABB.
+Draw UTF-8 text in a given color or get its layout AABB.
+
+<dl><dt>Note</dt><dd>For gradients, see <code>gm2_set_color()</code>.</dd></dl>
 
 <h2><code>gm2_save_options(key)</code><br />
 <code>gm2_load_options(key)</code></h2>
@@ -155,6 +157,8 @@ Set or get the text direction and the paragraph direction.
 
 Set or get the text alignment and the paragraph alignment.
 
+<dl><dt>Note</dt><dd>The point model aligns by the drawing point, while the box model aligns by the box. For the text model, see <code>gm2_set_max_size()</code>.</dd></dl>
+
 | **Constant** |
 | --- |
 | `gm2_text_alignment_leading` |
@@ -176,7 +180,7 @@ Set or get the text alignment and the paragraph alignment.
 
 Set or get the maximum size of the text.
 
-<dl><dt>Note</dt><dd>When the maximum size is 0, the text model is point-based and aligns to the drawing point; otherwise, it is box-based and aligns to the box.</dd></dl>
+<dl><dt>Note</dt><dd>If the maximum size is 0, the text model is a point model; otherwise, it is a box model.</dd></dl>
 
 | **Constant** | **Value** |
 | --- | --- |
@@ -236,7 +240,7 @@ Set or get the letter spacing of the text.
 
 Set or get the text origin.
 
-<dl><dt>Parameters</dt><dd><code>origin</code> should be <strong>normalized</strong>.</dd><dt>Note</dt><dd>Invalid for the point model whose origin is the drawing point.</dd></dl>
+<dl><dt>Parameters</dt><dd><code>origin</code> should be <strong>normalized</strong>.</dd><dt>Note</dt><dd>No effect on the point model whose origin is the drawing point. For the text model, see <code>gm2_set_max_size()</code>.</dd></dl>
 
 <h2><code>gm2_set_transform()</code><br />
 <code>gm2_set_transform(a00, a01, a10, a11)</code><br />

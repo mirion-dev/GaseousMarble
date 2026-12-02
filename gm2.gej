@@ -142,19 +142,6 @@
 					"returntype": 2
 				},
 				{
-					"name": "gm2_draw_text",
-					"extname": "",
-					"calltype": 12,
-					"helpline": "gm2_draw_text(x,y,text)",
-					"hidden": false,
-					"argtypes": [
-						2,
-						2,
-						1
-					],
-					"returntype": 2
-				},
-				{
 					"name": "gm2_get_aabb_height",
 					"extname": "",
 					"calltype": 12,
@@ -507,6 +494,33 @@
 						2,
 						2,
 						2,
+						2
+					],
+					"returntype": 2
+				},
+				{
+					"name": "gm2_internal_draw_text",
+					"extname": "",
+					"calltype": 12,
+					"helpline": "",
+					"hidden": true,
+					"argtypes": [
+						2,
+						2,
+						1
+					],
+					"returntype": 2
+				},
+				{
+					"name": "gm2_internal_draw_text4",
+					"extname": "",
+					"calltype": 12,
+					"helpline": "",
+					"hidden": true,
+					"argtypes": [
+						2,
+						2,
+						1,
 						2
 					],
 					"returntype": 2
@@ -1086,6 +1100,15 @@
 					"extname": "",
 					"calltype": 2,
 					"helpline": "gm2_new_font(key,name,size,properties=0,locale=\"\")",
+					"hidden": false,
+					"argtypes": null,
+					"returntype": 2
+				},
+				{
+					"name": "gm2_draw_text",
+					"extname": "",
+					"calltype": 2,
+					"helpline": "gm2_draw_text(x,y,text,color?)",
 					"hidden": false,
 					"argtypes": null,
 					"returntype": 2

@@ -100,3 +100,10 @@ if (argument_count >= 4) {
 }
 
 return gm2_internal_set_color(argument0, arg1, arg2, arg3)
+
+#define gm2_draw_text
+if (argument_count >= 4) {
+    return gm2_internal_draw_text4(argument0, argument1, argument2, argument[3])
+}
+
+return gm2_internal_draw_text(argument0, argument1, argument2)

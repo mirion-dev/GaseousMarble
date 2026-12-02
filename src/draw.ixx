@@ -24,10 +24,7 @@ namespace gm {
     export struct DrawOption : LayoutOption {
         Eigen::Vector2f origin{ 0, 0 };
         Eigen::Affine2f transform{ Eigen::Affine2f::Identity() };
-        u32 color_tl{ 0xffffffff };
-        u32 color_tr{ 0xffffffff };
-        u32 color_bl{ 0xffffffff };
-        u32 color_br{ 0xffffffff };
+        std::array<u32, 4> color{ 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff };
         f32 opacity{ 1 };
 
         bool is_valid() const noexcept {
@@ -193,10 +190,10 @@ namespace gm {
                     Eigen::Vector2f factor{ norm_aabb.corner(static_cast<Eigen::AlignedBox2f::CornerType>(i)) };
                     u32 color{ with_opacity(
                         bilerp_color(
-                            _option.color_tl,
-                            _option.color_tr,
-                            _option.color_bl,
-                            _option.color_br,
+                            _option.color[0],
+                            _option.color[1],
+                            _option.color[2],
+                            _option.color[3],
                             factor.x(),
                             factor.y()
                         ),

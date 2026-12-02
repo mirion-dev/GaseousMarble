@@ -105,14 +105,16 @@ Add a font from system fonts or font files.
 Remove a font.
 
 = #[
-    `gm2_draw_text(x, y, text)`\
+    `gm2_draw_text(x, y, text, color?)`\
     `gm2_get_aabb_x(text)`\
     `gm2_get_aabb_y(text)`\
     `gm2_get_aabb_width(text)`\
     `gm2_get_aabb_height(text)`
 ]
 
-Draw a UTF-8 text or get its layout AABB.
+Draw UTF-8 text in a given color or get its layout AABB.
+
+/ Note: For gradients, see `gm2_set_color()`.
 
 = #[
     `gm2_save_options(key)`\
@@ -179,6 +181,8 @@ Set or get the text direction and the paragraph direction.
 
 Set or get the text alignment and the paragraph alignment.
 
+/ Note: The point model aligns by the drawing point, while the box model aligns by the box. For the text model, see `gm2_set_max_size()`.
+
 #table(
     table.header[*Constant*],
     `gm2_text_alignment_leading`,
@@ -204,7 +208,7 @@ Set or get the text alignment and the paragraph alignment.
 
 Set or get the maximum size of the text.
 
-/ Note: When the maximum size is 0, the text model is point-based and aligns to the drawing point; otherwise, it is box-based and aligns to the box.
+/ Note: If the maximum size is 0, the text model is a point model; otherwise, it is a box model.
 
 #table(
     columns: 2,
@@ -282,7 +286,7 @@ Set or get the letter spacing of the text.
 Set or get the text origin.
 
 / Parameters: `origin` should be *normalized*.
-/ Note: Invalid for the point model whose origin is the drawing point.
+/ Note: No effect on the point model whose origin is the drawing point. For the text model, see `gm2_set_max_size()`.
 
 = #[
     `gm2_set_transform()`\

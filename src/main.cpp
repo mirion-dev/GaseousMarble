@@ -10,7 +10,7 @@
 #include <dwrite_3.h>
 #include <eigen3/Eigen/Geometry>
 #include <spdlog/spdlog.h>
-#include <wil/result.h>
+#include <wil/resource.h>
 
 import std;
 import gm;
@@ -101,11 +101,19 @@ API Real gm2_delete_font(StringRef raw_key) noexcept {
     return S_OK;
 }
 
-API Real gm2_draw_text(Real raw_x, Real raw_y, StringRef raw_text) noexcept try {
+API Real gm2_internal_draw_text(Real raw_x, Real raw_y, StringRef raw_text) noexcept try {
     draw.text({ saturating_cast<f32>(raw_x), saturating_cast<f32>(raw_y) }, to_wstring(raw_text));
     return S_OK;
 }
 GM_CATCH_RETURN()
+
+API Real gm2_internal_draw_text4(Real raw_x, Real raw_y, StringRef raw_text, Real raw_color) noexcept {
+    auto old_color{ draw.option().color };
+    auto _{ wil::scope_exit([&] noexcept { draw.option().color = old_color; }) };
+
+    draw.option().color.fill(swap_red_blue(saturating_cast<u32>(raw_color)));
+    return gm2_internal_draw_text(raw_x, raw_y, raw_text);
+}
 
 API Real gm2_save_options(StringRef raw_key) noexcept {
     option_map.insert_or_assign(raw_key, draw.option());
@@ -344,10 +352,10 @@ API Real gm2_add_skew_y(Real raw_y) noexcept {
 }
 
 API Real gm2_internal_set_color(Real raw_tl, Real raw_tr, Real raw_bl, Real raw_br) noexcept {
-    draw.option().color_tl = swap_red_blue(saturating_cast<u32>(raw_tl));
-    draw.option().color_tr = swap_red_blue(saturating_cast<u32>(raw_tr));
-    draw.option().color_bl = swap_red_blue(saturating_cast<u32>(raw_bl));
-    draw.option().color_br = swap_red_blue(saturating_cast<u32>(raw_br));
+    draw.option().color = { swap_red_blue(saturating_cast<u32>(raw_tl)),
+                            swap_red_blue(saturating_cast<u32>(raw_tr)),
+                            swap_red_blue(saturating_cast<u32>(raw_bl)),
+                            swap_red_blue(saturating_cast<u32>(raw_br)) };
     return S_OK;
 }
 
@@ -495,19 +503,19 @@ API Real gm2_get_transform_dy() noexcept {
 }
 
 API Real gm2_get_color_tl() noexcept {
-    return swap_red_blue(draw.option().color_tl);
+    return swap_red_blue(draw.option().color[0]);
 }
 
 API Real gm2_get_color_tr() noexcept {
-    return swap_red_blue(draw.option().color_tr);
+    return swap_red_blue(draw.option().color[1]);
 }
 
 API Real gm2_get_color_bl() noexcept {
-    return swap_red_blue(draw.option().color_bl);
+    return swap_red_blue(draw.option().color[2]);
 }
 
 API Real gm2_get_color_br() noexcept {
-    return swap_red_blue(draw.option().color_br);
+    return swap_red_blue(draw.option().color[3]);
 }
 
 API Real gm2_get_opacity() noexcept {
