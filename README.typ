@@ -68,6 +68,7 @@ If `locale` is empty, the user's default locale applies.
     `gm2_font_weight_thin`, `100`,
     `gm2_font_weight_extra_light`, `200`,
     `gm2_font_weight_light`, `300`,
+    `gm2_font_weight_semi_light`, `350`,
     `gm2_font_weight_normal`, `400`,
     `gm2_font_weight_medium`, `500`,
     `gm2_font_weight_semi_bold`, `600`,

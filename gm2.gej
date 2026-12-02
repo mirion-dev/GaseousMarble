@@ -868,6 +868,11 @@
 					"hidden": false
 				},
 				{
+					"name": "gm2_font_weight_semi_light",
+					"value": "350",
+					"hidden": false
+				},
+				{
 					"name": "gm2_font_weight_normal",
 					"value": "400",
 					"hidden": false

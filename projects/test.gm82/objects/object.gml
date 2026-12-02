@@ -88,6 +88,7 @@ global.gm2_get_opacity              = external_define(dll_name, "gm2_get_opacity
 globalvar gm2_font_weight_thin       { gm2_font_weight_thin        = 100 }
 globalvar gm2_font_weight_extra_light{ gm2_font_weight_extra_light = 200 }
 globalvar gm2_font_weight_light      { gm2_font_weight_light       = 300 }
+globalvar gm2_font_weight_semi_light { gm2_font_weight_semi_light  = 350 }
 globalvar gm2_font_weight_normal     { gm2_font_weight_normal      = 400 }
 globalvar gm2_font_weight_medium     { gm2_font_weight_medium      = 500 }
 globalvar gm2_font_weight_semi_bold  { gm2_font_weight_semi_bold   = 600 }
