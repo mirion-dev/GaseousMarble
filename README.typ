@@ -50,17 +50,19 @@ The example project is located at `projects/example.gm82`. You may need to place
     table.header[*Option*][*Default Value*][*Description*],
     `atlas.texture_size`, `[1024, 1024]`, [Texture size of glyph atlases],
     `atlas.max_texture_num`, `16`, [Maximum number of textures for each glyph atlas],
-    `raster.min_antialiasing_size`, `[0, 0]`, [Font antialiasing threshold],
+    `raster.min_antialiasing_size`, `[0, 0]`, [Font antialiasing thresholds],
     `layout_cache_size`, `1024`, [Maximum number of cached layouts],
 )
 
 = `gm2_new_font(key, name, size, properties = 0, locale = "")`
 
-Add a font from system fonts or font files. `key` should be *non-empty*.
+Add a font from system fonts or font files.
 
-Adding a font to an existing key still *requires* setting the font.
-
-If `locale` is empty, the user's default locale applies.
+/ Parameters:
+    - `key` should be non-empty.
+    - `name` can be either a system font name or a font file path, with the latter preferred.
+    - If `locale` is empty, the user's default locale applies.
+/ Note: Adding to an existing key *still requires* setting the font.
 
 #table(
     columns: 2,
@@ -102,23 +104,56 @@ If `locale` is empty, the user's default locale applies.
 
 Remove a font.
 
-= `gm2_draw_text(x, y, text)`\ `gm2_get_aabb_x(text)`\ `gm2_get_aabb_y(text)`\ `gm2_get_aabb_width(text)`\ `gm2_get_aabb_height(text)`
+= #[
+    `gm2_draw_text(x, y, text)`\
+    `gm2_get_aabb_x(text)`\
+    `gm2_get_aabb_y(text)`\
+    `gm2_get_aabb_width(text)`\
+    `gm2_get_aabb_height(text)`
+]
 
-Draw a UTF-8 text or get its *layout* AABB.
+Draw a UTF-8 text or get its layout AABB.
 
-= `gm2_save_options(key)`\ `gm2_load_options(key)`
+= #[
+    `gm2_save_options(key)`\
+    `gm2_load_options(key)`
+]
 
 Save or load the current draw options.
 
-= `gm2_make_rgb(rgb, alpha = 1)`\ `gm2_make_rgb(red, green, blue, alpha = 1)`\ `gm2_make_hsv(hue, saturation, value, alpha = 1)`
+= #[
+    `gm2_make_rgb(rgb, alpha = 1)`\
+    `gm2_make_rgb(red, green, blue, alpha = 1)`\
+    `gm2_make_hsv(hue, saturation, value, alpha = 1)`
+]
 
-Create a color. The range of `red`, `green` and `blue` is *0 to 255*. The range of `hue` is *0 to 360*. The range of `saturation`, `value` and `alpha` is *0 to 1*.
+Create a color.
 
-= `gm2_set_font(key)`\ `gm2_get_font()`\ `gm2_get_font_name()`\ `gm2_get_font_weight()`\ `gm2_get_font_style()`\ `gm2_get_font_stretch()`\ `gm2_get_font_size()`\ `gm2_get_font_locale()`
+/ Parameters:
+    - The range of `red`, `green` and `blue` is *0 to 255*.
+    - The range of `hue` is *0 to 360*.
+    - The range of `saturation`, `value` and `alpha` is *0 to 1*.
+
+= #[
+    `gm2_set_font(key)`\
+    `gm2_get_font()`\
+    `gm2_get_font_name()`\
+    `gm2_get_font_weight()`\
+    `gm2_get_font_style()`\
+    `gm2_get_font_stretch()`\
+    `gm2_get_font_size()`\
+    `gm2_get_font_locale()`
+]
 
 Set or get the current font.
 
-= `gm2_set_direction(direction)`\ `gm2_set_text_direction(text_direction)`\ `gm2_set_par_direction(par_direction)`\ `gm2_get_text_direction()`\ `gm2_get_par_direction()`
+= #[
+    `gm2_set_direction(direction)`\
+    `gm2_set_text_direction(text_direction)`\
+    `gm2_set_par_direction(par_direction)`\
+    `gm2_get_text_direction()`\
+    `gm2_get_par_direction()`
+]
 
 Set or get the text direction and the paragraph direction.
 
@@ -134,7 +169,13 @@ Set or get the text direction and the paragraph direction.
     `gm2_par_direction_btt`,
 )
 
-= `gm2_set_alignment(alignment)`\ `gm2_set_text_alignment(text_alignment)`\ `gm2_set_par_alignment(par_alignment)`\ `gm2_get_text_alignment()`\ `gm2_get_par_alignment()`
+= #[
+    `gm2_set_alignment(alignment)`\
+    `gm2_set_text_alignment(text_alignment)`\
+    `gm2_set_par_alignment(par_alignment)`\
+    `gm2_get_text_alignment()`\
+    `gm2_get_par_alignment()`
+]
 
 Set or get the text alignment and the paragraph alignment.
 
@@ -153,11 +194,17 @@ Set or get the text alignment and the paragraph alignment.
     `gm2_par_alignment_far`,
 )
 
-= `gm2_set_max_size(max_width, max_height)`\ `gm2_set_max_width(max_width)`\ `gm2_set_max_height(max_height)`\ `gm2_get_max_width()`\ `gm2_get_max_height()`
+= #[
+    `gm2_set_max_size(max_width, max_height)`\
+    `gm2_set_max_width(max_width)`\
+    `gm2_set_max_height(max_height)`\
+    `gm2_get_max_width()`\
+    `gm2_get_max_height()`
+]
 
 Set or get the maximum size of the text.
 
-When the maximum size is 0, the text model is point-based and aligns to the drawing point; otherwise, it is box-based and aligns to the box.
+/ Note: When the maximum size is 0, the text model is point-based and aligns to the drawing point; otherwise, it is box-based and aligns to the box.
 
 #table(
     columns: 2,
@@ -165,7 +212,10 @@ When the maximum size is 0, the text model is point-based and aligns to the draw
     `gm2_infinity`, `1e5`,
 )
 
-= `gm2_set_word_wrapping(word_wrapping)`\ `gm2_get_word_wrapping()`
+= #[
+    `gm2_set_word_wrapping(word_wrapping)`\
+    `gm2_get_word_wrapping()`
+]
 
 Set or get the word wrapping of the text.
 
@@ -177,7 +227,10 @@ Set or get the word wrapping of the text.
     `gm2_word_wrapping_whole_word`,
 )
 
-= `gm2_set_trimming(trimming)`\ `gm2_get_trimming()`
+= #[
+    `gm2_set_trimming(trimming)`\
+    `gm2_get_trimming()`
+]
 
 Set or get the text trimming.
 
@@ -188,7 +241,15 @@ Set or get the text trimming.
     `gm2_trimming_word`,
 )
 
-= `gm2_set_line_spacing(line_height, baseline)`\ `gm2_set_uniform_line_spacing(line_height, baseline)`\ `gm2_set_line_height(line_height)`\ `gm2_set_baseline(baseline)`\ `gm2_get_line_spacing_type()`\ `gm2_get_line_height()`\ `gm2_get_baseline()`
+= #[
+    `gm2_set_line_spacing(line_height, baseline)`\
+    `gm2_set_uniform_line_spacing(line_height, baseline)`\
+    `gm2_set_line_height(line_height)`\
+    `gm2_set_baseline(baseline)`\
+    `gm2_get_line_spacing_type()`\
+    `gm2_get_line_height()`\
+    `gm2_get_baseline()`
+]
 
 Set or get the line spacing of the text.
 
@@ -198,26 +259,76 @@ Set or get the line spacing of the text.
     `gm2_line_spacing_type_uniform`,
 )
 
-= `gm2_set_tab_spacing(tab_spacing)`\ `gm2_get_tab_spacing()`
+= #[
+    `gm2_set_tab_spacing(tab_spacing)`\
+    `gm2_get_tab_spacing()`
+]
 
 Set or get the tab spacing of the text.
 
-= `gm2_set_letter_spacing(letter_spacing)`\ `gm2_get_letter_spacing()`
+= #[
+    `gm2_set_letter_spacing(letter_spacing)`\
+    `gm2_get_letter_spacing()`
+]
 
 Set or get the letter spacing of the text.
 
-= `gm2_set_origin(x, y)`\ `gm2_get_origin_x()`\ `gm2_get_origin_y()`
+= #[
+    `gm2_set_origin(x, y)`\
+    `gm2_get_origin_x()`\
+    `gm2_get_origin_y()`
+]
 
-Set or get the *normalized* origin of the text. *Invalid* for the point model whose origin is the drawing point.
+Set or get the text origin.
 
-= `gm2_set_transform()`\ `gm2_set_transform(a00, a01, a10, a11)`\ `gm2_set_transform(a00, a01, a10, a11, dx, dy)`\ `gm2_add_transform(a00, a01, a10, a11)`\ `gm2_add_transform(a00, a01, a10, a11, dx, dy)`\ `gm2_add_translation(x, y)`\ `gm2_add_translation_x(x)`\ `gm2_add_translation_y(y)`\ `gm2_add_scale(x, y)`\ `gm2_add_scale_x(x)`\ `gm2_add_scale_y(y)`\ `gm2_add_rotation(theta)`\ `gm2_add_skew(x, y)`\ `gm2_add_skew_x(x)`\ `gm2_add_skew_y(y)`\ `gm2_get_transform_a00()` \ `gm2_get_transform_a01()` \ `gm2_get_transform_a10()` \ `gm2_get_transform_a11()` \ `gm2_get_transform_dx()` \ `gm2_get_transform_dy()`
+/ Parameters: `origin` should be *normalized*.
+/ Note: Invalid for the point model whose origin is the drawing point.
 
-Set or get the text transformation. Angles are in *radians*.
+= #[
+    `gm2_set_transform()`\
+    `gm2_set_transform(a00, a01, a10, a11)`\
+    `gm2_set_transform(a00, a01, a10, a11, dx, dy)`\
+    `gm2_add_transform(a00, a01, a10, a11)`\
+    `gm2_add_transform(a00, a01, a10, a11, dx, dy)`\
+    `gm2_add_translation(x, y)`\
+    `gm2_add_translation_x(x)`\
+    `gm2_add_translation_y(y)`\
+    `gm2_add_scale(x, y)`\
+    `gm2_add_scale_x(x)`\
+    `gm2_add_scale_y(y)`\
+    `gm2_add_rotation(theta)`\
+    `gm2_add_skew(x, y)`\
+    `gm2_add_skew_x(x)`\
+    `gm2_add_skew_y(y)`\
+    `gm2_get_transform_a00()` \
+    `gm2_get_transform_a01()` \
+    `gm2_get_transform_a10()` \
+    `gm2_get_transform_a11()` \
+    `gm2_get_transform_dx()` \
+    `gm2_get_transform_dy()`
+]
 
-= `gm2_set_color(color)`\ `gm2_set_color(top, bottom)`\ `gm2_set_color(tl, tr, bl, br)`\ `gm2_get_color_tl()`\ `gm2_get_color_tr()`\  `gm2_get_color_bl()`\  `gm2_get_color_br()`
+Set or get the text transformation.
 
-Set or get the text color. The alpha channel is *respected*. See `gm2_make_rgb()` and `gm2_make_hsv()`.
+/ Parameters: Angles are in *radians*.
 
-= `gm2_set_opacity(opacity)`\ `gm2_get_opacity()`
+= #[
+    `gm2_set_color(color)`\
+    `gm2_set_color(top, bottom)`\
+    `gm2_set_color(tl, tr, bl, br)`\
+    `gm2_get_color_tl()`\
+    `gm2_get_color_tr()`\
+    `gm2_get_color_bl()`\
+    `gm2_get_color_br()`
+]
+
+Set or get the text color.
+
+/ Parameters: The alpha channel is *respected*. See `gm2_make_rgb()` and `gm2_make_hsv()`.
+
+= #[
+    `gm2_set_opacity(opacity)`\
+    `gm2_get_opacity()`
+]
 
 Set or get the text opacity.

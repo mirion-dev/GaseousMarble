@@ -36,16 +36,22 @@ The example project is located at `projects/example.gm82`. You may need to place
 | --- | --- | --- |
 | `atlas.texture_size` | `[1024, 1024]` | Texture size of glyph atlases |
 | `atlas.max_texture_num` | `16` | Maximum number of textures for each glyph atlas |
-| `raster.min_antialiasing_size` | `[0, 0]` | Font antialiasing threshold |
+| `raster.min_antialiasing_size` | `[0, 0]` | Font antialiasing thresholds |
 | `layout_cache_size` | `1024` | Maximum number of cached layouts |
 
 <h2><code>gm2_new_font(key, name, size, properties = 0, locale = "")</code></h2>
 
-Add a font from system fonts or font files. `key` should be **non-empty**.
+Add a font from system fonts or font files.
 
-Adding a font to an existing key still **requires** setting the font.
-
-If `locale` is empty, the user’s default locale applies.
+<dl><dt>Parameters</dt><dd><ul>
+<li><p><code>key</code> should be non-empty.</p>
+</li>
+<li><p><code>name</code> can be either a system font name or a font file path, with the latter preferred.</p>
+</li>
+<li><p>If <code>locale</code> is empty, the user’s default locale applies.</p>
+</li>
+</ul>
+</dd><dt>Note</dt><dd>Adding to an existing key <strong>still requires</strong> setting the font.</dd></dl>
 
 | **Constant** | **Value** |
 | --- | --- |
@@ -89,7 +95,7 @@ Remove a font.
 <code>gm2_get_aabb_width(text)</code><br />
 <code>gm2_get_aabb_height(text)</code></h2>
 
-Draw a UTF-8 text or get its **layout** AABB.
+Draw a UTF-8 text or get its layout AABB.
 
 <h2><code>gm2_save_options(key)</code><br />
 <code>gm2_load_options(key)</code></h2>
@@ -100,7 +106,17 @@ Save or load the current draw options.
 <code>gm2_make_rgb(red, green, blue, alpha = 1)</code><br />
 <code>gm2_make_hsv(hue, saturation, value, alpha = 1)</code></h2>
 
-Create a color. The range of `red`, `green` and `blue` is **0 to 255**. The range of `hue` is **0 to 360**. The range of `saturation`, `value` and `alpha` is **0 to 1**.
+Create a color.
+
+<dl><dt>Parameters</dt><dd><ul>
+<li><p>The range of <code>red</code>, <code>green</code> and <code>blue</code> is <strong>0 to 255</strong>.</p>
+</li>
+<li><p>The range of <code>hue</code> is <strong>0 to 360</strong>.</p>
+</li>
+<li><p>The range of <code>saturation</code>, <code>value</code> and <code>alpha</code> is <strong>0 to 1</strong>.</p>
+</li>
+</ul>
+</dd></dl>
 
 <h2><code>gm2_set_font(key)</code><br />
 <code>gm2_get_font()</code><br />
@@ -160,7 +176,7 @@ Set or get the text alignment and the paragraph alignment.
 
 Set or get the maximum size of the text.
 
-When the maximum size is 0, the text model is point-based and aligns to the drawing point; otherwise, it is box-based and aligns to the box.
+<dl><dt>Note</dt><dd>When the maximum size is 0, the text model is point-based and aligns to the drawing point; otherwise, it is box-based and aligns to the box.</dd></dl>
 
 | **Constant** | **Value** |
 | --- | --- |
@@ -218,7 +234,9 @@ Set or get the letter spacing of the text.
 <code>gm2_get_origin_x()</code><br />
 <code>gm2_get_origin_y()</code></h2>
 
-Set or get the **normalized** origin of the text. **Invalid** for the point model whose origin is the drawing point.
+Set or get the text origin.
+
+<dl><dt>Parameters</dt><dd><code>origin</code> should be <strong>normalized</strong>.</dd><dt>Note</dt><dd>Invalid for the point model whose origin is the drawing point.</dd></dl>
 
 <h2><code>gm2_set_transform()</code><br />
 <code>gm2_set_transform(a00, a01, a10, a11)</code><br />
@@ -242,7 +260,9 @@ Set or get the **normalized** origin of the text. **Invalid** for the point mode
 <code>gm2_get_transform_dx()</code><br />
 <code>gm2_get_transform_dy()</code></h2>
 
-Set or get the text transformation. Angles are in **radians**.
+Set or get the text transformation.
+
+<dl><dt>Parameters</dt><dd>Angles are in <strong>radians</strong>.</dd></dl>
 
 <h2><code>gm2_set_color(color)</code><br />
 <code>gm2_set_color(top, bottom)</code><br />
@@ -252,7 +272,9 @@ Set or get the text transformation. Angles are in **radians**.
 <code>gm2_get_color_bl()</code><br />
 <code>gm2_get_color_br()</code></h2>
 
-Set or get the text color. The alpha channel is **respected**. See `gm2_make_rgb()` and `gm2_make_hsv()`.
+Set or get the text color.
+
+<dl><dt>Parameters</dt><dd>The alpha channel is <strong>respected</strong>. See <code>gm2_make_rgb()</code> and <code>gm2_make_hsv()</code>.</dd></dl>
 
 <h2><code>gm2_set_opacity(opacity)</code><br />
 <code>gm2_get_opacity()</code></h2>
