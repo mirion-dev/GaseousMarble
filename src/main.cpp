@@ -259,24 +259,24 @@ API Real gm2_set_letter_spacing(Real raw_letter_spacing) noexcept {
 }
 
 API Real gm2_set_line_height(Real raw_line_height) noexcept {
-    draw.option().line_height = std::max(saturating_cast<f32>(raw_line_height), 0.f);
+    draw.option().line_spacing.line_height = std::max(saturating_cast<f32>(raw_line_height), 0.f);
     return S_OK;
 }
 
 API Real gm2_set_baseline(Real raw_baseline) noexcept {
-    draw.option().baseline = saturating_cast<f32>(raw_baseline);
+    draw.option().line_spacing.baseline = saturating_cast<f32>(raw_baseline);
     return S_OK;
 }
 
 API Real gm2_set_line_spacing(Real raw_line_height, Real raw_baseline) noexcept {
-    draw.option().line_spacing_type = DWRITE_LINE_SPACING_METHOD_PROPORTIONAL;
+    draw.option().line_spacing.type = DWRITE_LINE_SPACING_METHOD_PROPORTIONAL;
     gm2_set_line_height(raw_line_height);
     gm2_set_baseline(raw_baseline);
     return S_OK;
 }
 
 API Real gm2_set_uniform_line_spacing(Real raw_line_height, Real raw_baseline) noexcept {
-    draw.option().line_spacing_type = DWRITE_LINE_SPACING_METHOD_UNIFORM;
+    draw.option().line_spacing.type = DWRITE_LINE_SPACING_METHOD_UNIFORM;
     gm2_set_line_height(raw_line_height);
     gm2_set_baseline(raw_baseline);
     return S_OK;
@@ -459,15 +459,15 @@ API Real gm2_get_letter_spacing() noexcept {
 }
 
 API Real gm2_get_line_spacing_type() noexcept {
-    return draw.option().line_spacing_type;
+    return draw.option().line_spacing.type;
 }
 
 API Real gm2_get_line_height() noexcept {
-    return draw.option().line_height;
+    return draw.option().line_spacing.line_height;
 }
 
 API Real gm2_get_baseline() noexcept {
-    return draw.option().baseline;
+    return draw.option().line_spacing.baseline;
 }
 
 API Real gm2_get_origin_x() noexcept {

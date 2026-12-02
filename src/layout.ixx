@@ -227,6 +227,18 @@ namespace gm {
 
         static constexpr f32 INFINITY_{ 1e5 };
 
+        struct LineSpacing {
+            DWRITE_LINE_SPACING_METHOD type{ DWRITE_LINE_SPACING_METHOD_PROPORTIONAL };
+            f32 line_height{ 1 };
+            f32 baseline{ 1 };
+
+            bool is_valid() const noexcept {
+                return type != DWRITE_LINE_SPACING_METHOD_DEFAULT && line_height >= 0;
+            }
+
+            friend bool operator==(const LineSpacing&, const LineSpacing&) noexcept = default;
+        };
+
         // [IDWriteTextFormat]
         // UNSUPPORTED: Enumerators used for vertical writing mode
         Direction direction;
@@ -257,9 +269,7 @@ namespace gm {
         // [IDWriteTextLayout3]
         // UNSUPPORTED: `DEFAULT`                          ; `PROPORTIONAL` is superior
         // UNSUPPORTED: `leadingBefore`, `fontLineGapUsage`; advanced typography properties
-        DWRITE_LINE_SPACING_METHOD line_spacing_type{ DWRITE_LINE_SPACING_METHOD_PROPORTIONAL };
-        f32 line_height{ 1 };
-        f32 baseline{ 1 };
+        LineSpacing line_spacing;
 
         // [IDWriteTextLayout4]
         // UNSUPPORTED: `FontAxisValues`   ; VF
@@ -300,8 +310,7 @@ namespace gm {
                    && tab_spacing >= 0
                    && font() != nullptr
                    && (max_size.array() >= 0).all()
-                   && line_spacing_type != DWRITE_LINE_SPACING_METHOD_DEFAULT
-                   && line_height >= 0;
+                   && line_spacing.is_valid();
         }
 
         friend bool operator==(const LayoutOption& left, const LayoutOption& right) noexcept = default;
@@ -428,9 +437,9 @@ namespace gm {
                                                                                                    : trailing_spacing;
 
             // [IDWriteTextLayout3]
-            DWRITE_LINE_SPACING line_spacing{ spec.option.line_spacing_type,
-                                              spec.option.line_height,
-                                              spec.option.baseline,
+            DWRITE_LINE_SPACING line_spacing{ spec.option.line_spacing.type,
+                                              spec.option.line_spacing.line_height,
+                                              spec.option.line_spacing.baseline,
                                               0,
                                               DWRITE_FONT_LINE_GAP_USAGE_ENABLED };
             GM_THROW_IF_FAILED(layout->SetLineSpacing(&line_spacing));
@@ -455,6 +464,10 @@ namespace gm {
         struct Hash : gm::Hash {
             using gm::Hash::operator();
 
+            usize operator()(const LayoutOption::LineSpacing& value) const noexcept {
+                return hash_combine(Hash{}, value.type, value.line_height, value.baseline);
+            }
+
             usize operator()(const LayoutOption& value) const noexcept {
                 return hash_combine(
                     Hash{},
@@ -466,9 +479,7 @@ namespace gm {
                     value.font_id,
                     value.max_size,
                     value.letter_spacing,
-                    value.line_spacing_type,
-                    value.line_height,
-                    value.baseline
+                    value.line_spacing
                 );
             }
 
