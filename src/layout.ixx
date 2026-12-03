@@ -240,7 +240,7 @@ namespace gm {
         };
 
         // [IDWriteTextFormat]
-        // UNSUPPORTED: Enumerators used for vertical writing mode
+        // UNSUPPORTED: Enumerators used for vertical writing
         Direction direction;
         Alignment alignment;
         // UNSUPPORTED: `WRAP`; `EMERGENCY_BREAK` and `WHOLE_WORD` are more specific
@@ -263,7 +263,7 @@ namespace gm {
         // UNSUPPORTED: `PairKerning`; advanced typography property
 
         // [IDWriteTextLayout2]
-        // UNSUPPORTED: `VerticalGlyphOrientation`                            ; used for vertical writing mode
+        // UNSUPPORTED: `VerticalGlyphOrientation`                            ; used for vertical writing
         // UNSUPPORTED: `LastLineWrapping`, `OpticalAlignment`, `FontFallback`; advanced typography properties
 
         // [IDWriteTextLayout3]
