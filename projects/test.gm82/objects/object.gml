@@ -98,34 +98,34 @@ globalvar gm2_font_weight_extra_bold { gm2_font_weight_extra_bold  = 800 }
 globalvar gm2_font_weight_black      { gm2_font_weight_black       = 900 }
 globalvar gm2_font_weight_extra_black{ gm2_font_weight_extra_black = 950 }
 
-globalvar gm2_font_style_normal { gm2_font_style_normal  = 0 << 10 }
-globalvar gm2_font_style_italic { gm2_font_style_italic  = 2 << 10 }
-globalvar gm2_font_style_oblique{ gm2_font_style_oblique = 1 << 10 }
+globalvar gm2_font_style_normal { gm2_font_style_normal  = 0 << 12 }
+globalvar gm2_font_style_italic { gm2_font_style_italic  = 2 << 12 }
+globalvar gm2_font_style_oblique{ gm2_font_style_oblique = 1 << 12 }
 
-globalvar gm2_font_stretch_ultra_condensed{ gm2_font_stretch_ultra_condensed = 1 << 12 }
-globalvar gm2_font_stretch_extra_condensed{ gm2_font_stretch_extra_condensed = 2 << 12 }
-globalvar gm2_font_stretch_condensed      { gm2_font_stretch_condensed       = 3 << 12 }
-globalvar gm2_font_stretch_semi_condensed { gm2_font_stretch_semi_condensed  = 4 << 12 }
-globalvar gm2_font_stretch_normal         { gm2_font_stretch_normal          = 5 << 12 }
-globalvar gm2_font_stretch_semi_expanded  { gm2_font_stretch_semi_expanded   = 6 << 12 }
-globalvar gm2_font_stretch_expanded       { gm2_font_stretch_expanded        = 7 << 12 }
-globalvar gm2_font_stretch_extra_expanded { gm2_font_stretch_extra_expanded  = 8 << 12 }
-globalvar gm2_font_stretch_ultra_expanded { gm2_font_stretch_ultra_expanded  = 9 << 12 }
+globalvar gm2_font_stretch_ultra_condensed{ gm2_font_stretch_ultra_condensed = 1 << 16 }
+globalvar gm2_font_stretch_extra_condensed{ gm2_font_stretch_extra_condensed = 2 << 16 }
+globalvar gm2_font_stretch_condensed      { gm2_font_stretch_condensed       = 3 << 16 }
+globalvar gm2_font_stretch_semi_condensed { gm2_font_stretch_semi_condensed  = 4 << 16 }
+globalvar gm2_font_stretch_normal         { gm2_font_stretch_normal          = 5 << 16 }
+globalvar gm2_font_stretch_semi_expanded  { gm2_font_stretch_semi_expanded   = 6 << 16 }
+globalvar gm2_font_stretch_expanded       { gm2_font_stretch_expanded        = 7 << 16 }
+globalvar gm2_font_stretch_extra_expanded { gm2_font_stretch_extra_expanded  = 8 << 16 }
+globalvar gm2_font_stretch_ultra_expanded { gm2_font_stretch_ultra_expanded  = 9 << 16 }
 
 globalvar gm2_text_direction_ltr{ gm2_text_direction_ltr = 0 }
 globalvar gm2_text_direction_rtl{ gm2_text_direction_rtl = 1 }
 
-globalvar gm2_par_direction_ttb{ gm2_par_direction_ttb = 0 << 2 }
-globalvar gm2_par_direction_btt{ gm2_par_direction_btt = 1 << 2 }
+globalvar gm2_par_direction_ttb{ gm2_par_direction_ttb = 0 << 4 }
+globalvar gm2_par_direction_btt{ gm2_par_direction_btt = 1 << 4 }
 
 globalvar gm2_text_alignment_leading  { gm2_text_alignment_leading   = 0 }
 globalvar gm2_text_alignment_center   { gm2_text_alignment_center    = 2 }
 globalvar gm2_text_alignment_trailing { gm2_text_alignment_trailing  = 1 }
 globalvar gm2_text_alignment_justified{ gm2_text_alignment_justified = 3 }
 
-globalvar gm2_par_alignment_near  { gm2_par_alignment_near   = 0 << 2 }
-globalvar gm2_par_alignment_center{ gm2_par_alignment_center = 2 << 2 }
-globalvar gm2_par_alignment_far   { gm2_par_alignment_far    = 1 << 2 }
+globalvar gm2_par_alignment_near  { gm2_par_alignment_near   = 0 << 4 }
+globalvar gm2_par_alignment_center{ gm2_par_alignment_center = 2 << 4 }
+globalvar gm2_par_alignment_far   { gm2_par_alignment_far    = 1 << 4 }
 
 globalvar gm2_infinity{ gm2_infinity = 100000 }
 

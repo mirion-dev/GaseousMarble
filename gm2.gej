@@ -928,57 +928,57 @@
 				},
 				{
 					"name": "gm2_font_style_oblique",
-					"value": "1024",
-					"hidden": false
-				},
-				{
-					"name": "gm2_font_style_italic",
-					"value": "2048",
-					"hidden": false
-				},
-				{
-					"name": "gm2_font_stretch_ultra_condensed",
 					"value": "4096",
 					"hidden": false
 				},
 				{
-					"name": "gm2_font_stretch_extra_condensed",
+					"name": "gm2_font_style_italic",
 					"value": "8192",
 					"hidden": false
 				},
 				{
+					"name": "gm2_font_stretch_ultra_condensed",
+					"value": "65536",
+					"hidden": false
+				},
+				{
+					"name": "gm2_font_stretch_extra_condensed",
+					"value": "131072",
+					"hidden": false
+				},
+				{
 					"name": "gm2_font_stretch_condensed",
-					"value": "12288",
+					"value": "196608",
 					"hidden": false
 				},
 				{
 					"name": "gm2_font_stretch_semi_condensed",
-					"value": "16384",
+					"value": "262144",
 					"hidden": false
 				},
 				{
 					"name": "gm2_font_stretch_normal",
-					"value": "20480",
+					"value": "327680",
 					"hidden": false
 				},
 				{
 					"name": "gm2_font_stretch_semi_expanded",
-					"value": "24576",
+					"value": "393216",
 					"hidden": false
 				},
 				{
 					"name": "gm2_font_stretch_expanded",
-					"value": "28672",
+					"value": "458752",
 					"hidden": false
 				},
 				{
 					"name": "gm2_font_stretch_extra_expanded",
-					"value": "32768",
+					"value": "524288",
 					"hidden": false
 				},
 				{
 					"name": "gm2_font_stretch_ultra_expanded",
-					"value": "36864",
+					"value": "589824",
 					"hidden": false
 				},
 				{
@@ -1008,12 +1008,12 @@
 				},
 				{
 					"name": "gm2_par_alignment_center",
-					"value": "8",
+					"value": "32",
 					"hidden": false
 				},
 				{
 					"name": "gm2_par_alignment_far",
-					"value": "4",
+					"value": "16",
 					"hidden": false
 				},
 				{
@@ -1033,7 +1033,7 @@
 				},
 				{
 					"name": "gm2_par_direction_btt",
-					"value": "4",
+					"value": "16",
 					"hidden": false
 				},
 				{

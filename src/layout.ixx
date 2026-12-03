@@ -222,8 +222,8 @@ namespace gm {
     };
 
     export struct LayoutOption {
-        using Direction = Packed<u8, 2, 2, 4>;
-        using Alignment = Packed<u8, 2, 2, 4>;
+        using Direction = Packed<u32, 4, 4, 24>;
+        using Alignment = Packed<u32, 4, 4, 24>;
 
         static constexpr f32 INFINITY_{ 1e5 };
 
@@ -300,12 +300,12 @@ namespace gm {
         }
 
         bool is_valid() const noexcept {
-            return (direction.value() & direction.mask(2)) == 0
+            return direction[2] == 0
                    && text_direction() != DWRITE_READING_DIRECTION_TOP_TO_BOTTOM
                    && text_direction() != DWRITE_READING_DIRECTION_BOTTOM_TO_TOP
                    && par_direction() != DWRITE_FLOW_DIRECTION_LEFT_TO_RIGHT
                    && par_direction() != DWRITE_FLOW_DIRECTION_RIGHT_TO_LEFT
-                   && (alignment.value() & alignment.mask(2)) == 0
+                   && alignment[2] == 0
                    && word_wrapping != DWRITE_WORD_WRAPPING_WRAP
                    && tab_spacing >= 0
                    && font() != nullptr

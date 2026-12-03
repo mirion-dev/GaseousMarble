@@ -18,7 +18,7 @@ import gm.glyph;
 namespace gm {
 
     export struct FontDesc {
-        using Properties = Packed<u16, 10, 2, 4>;
+        using Properties = Packed<u32, 12, 4, 4, 12>;
 
         wil::com_ptr<env::DwFontCollection> collection;
         std::wstring name;
@@ -88,7 +88,12 @@ namespace gm {
         }
 
         bool is_valid() const noexcept {
-            return weight() >= 1 && weight() <= 999 && stretch() >= 1 && stretch() <= 9 && size > 0;
+            return properties[3] == 0
+                   && weight() >= 1
+                   && weight() <= 999
+                   && stretch() >= 1
+                   && stretch() <= 9
+                   && size > 0;
         }
     };
 
