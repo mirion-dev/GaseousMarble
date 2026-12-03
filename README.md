@@ -254,9 +254,9 @@ Set or get the text origin.
 <code>gm2_add_scale_x(x)</code><br />
 <code>gm2_add_scale_y(y)</code><br />
 <code>gm2_add_rotation(theta)</code><br />
-<code>gm2_add_skew(x, y)</code><br />
-<code>gm2_add_skew_x(x)</code><br />
-<code>gm2_add_skew_y(y)</code><br />
+<code>gm2_add_skew(theta_x, theta_y)</code><br />
+<code>gm2_add_skew_x(theta_x)</code><br />
+<code>gm2_add_skew_y(theta_y)</code><br />
 <code>gm2_get_transform_a00()</code><br />
 <code>gm2_get_transform_a01()</code><br />
 <code>gm2_get_transform_a10()</code><br />
@@ -266,7 +266,7 @@ Set or get the text origin.
 
 Set or get the text transformation.
 
-<dl><dt>Parameters</dt><dd>Angles are in <strong>radians</strong>.</dd></dl>
+<dl><dt>Parameters</dt><dd>Angles are in <strong>radians</strong>.</dd><dt>Note</dt><dd>For the effect, see <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/transform">CSS <code>transform</code></a>.</dd></dl>
 
 <h2><code>gm2_set_color(color)</code><br />
 <code>gm2_set_color(top, bottom)</code><br />
@@ -278,7 +278,7 @@ Set or get the text transformation.
 
 Set or get the text color.
 
-<dl><dt>Parameters</dt><dd>The alpha channel is <strong>respected</strong>. See <code>gm2_make_rgb()</code> and <code>gm2_make_hsv()</code>.</dd></dl>
+<dl><dt>Parameters</dt><dd>The alpha channel is <strong>respected</strong>.</dd><dt>Note</dt><dd>For color creation, see <code>gm2_make_rgb()</code> and <code>gm2_make_hsv()</code>.</dd></dl>
 
 <h2><code>gm2_set_opacity(opacity)</code><br />
 <code>gm2_get_opacity()</code></h2>

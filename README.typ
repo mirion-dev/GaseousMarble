@@ -301,9 +301,9 @@ Set or get the text origin.
     `gm2_add_scale_x(x)`\
     `gm2_add_scale_y(y)`\
     `gm2_add_rotation(theta)`\
-    `gm2_add_skew(x, y)`\
-    `gm2_add_skew_x(x)`\
-    `gm2_add_skew_y(y)`\
+    `gm2_add_skew(theta_x, theta_y)`\
+    `gm2_add_skew_x(theta_x)`\
+    `gm2_add_skew_y(theta_y)`\
     `gm2_get_transform_a00()` \
     `gm2_get_transform_a01()` \
     `gm2_get_transform_a10()` \
@@ -315,6 +315,7 @@ Set or get the text origin.
 Set or get the text transformation.
 
 / Parameters: Angles are in *radians*.
+/ Note: For the effect, see #link("https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/transform")[CSS `transform`].
 
 = #[
     `gm2_set_color(color)`\
@@ -328,7 +329,8 @@ Set or get the text transformation.
 
 Set or get the text color.
 
-/ Parameters: The alpha channel is *respected*. See `gm2_make_rgb()` and `gm2_make_hsv()`.
+/ Parameters: The alpha channel is *respected*.
+/ Note: For color creation, see `gm2_make_rgb()` and `gm2_make_hsv()`.
 
 = #[
     `gm2_set_opacity(opacity)`\

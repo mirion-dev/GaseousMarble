@@ -334,21 +334,23 @@ API Real gm2_add_scale_y(Real raw_y) noexcept {
 }
 
 API Real gm2_add_rotation(Real raw_theta) noexcept {
-    draw.option().transform.prerotate(Eigen::Rotation2Df{ -saturating_cast<f32>(raw_theta) });
+    draw.option().transform.prerotate(Eigen::Rotation2Df{ saturating_cast<f32>(raw_theta) });
     return S_OK;
 }
 
-API Real gm2_add_skew(Real raw_x, Real raw_y) noexcept {
-    draw.option().transform.preshear(std::tan(saturating_cast<f32>(raw_y)), std::tan(saturating_cast<f32>(raw_x)));
+API Real gm2_add_skew(Real raw_theta_x, Real raw_theta_y) noexcept {
+    draw.option().transform.preshear(
+        std::tan(saturating_cast<f32>(raw_theta_y)), std::tan(saturating_cast<f32>(raw_theta_x))
+    );
     return S_OK;
 }
 
-API Real gm2_add_skew_x(Real raw_x) noexcept {
-    return gm2_add_skew(raw_x, 0);
+API Real gm2_add_skew_x(Real raw_theta_x) noexcept {
+    return gm2_add_skew(raw_theta_x, 0);
 }
 
-API Real gm2_add_skew_y(Real raw_y) noexcept {
-    return gm2_add_skew(0, raw_y);
+API Real gm2_add_skew_y(Real raw_theta_y) noexcept {
+    return gm2_add_skew(0, raw_theta_y);
 }
 
 API Real gm2_internal_set_color(Real raw_tl, Real raw_tr, Real raw_bl, Real raw_br) noexcept {
