@@ -66,7 +66,7 @@
 					"name": "gm2_add_skew",
 					"extname": "",
 					"calltype": 12,
-					"helpline": "gm2_add_skew(x,y)",
+					"helpline": "gm2_add_skew(theta_x,theta_y)",
 					"hidden": false,
 					"argtypes": [
 						2,
@@ -78,7 +78,7 @@
 					"name": "gm2_add_skew_x",
 					"extname": "",
 					"calltype": 12,
-					"helpline": "gm2_add_skew_x(x)",
+					"helpline": "gm2_add_skew_x(theta_x)",
 					"hidden": false,
 					"argtypes": [
 						2
@@ -89,7 +89,7 @@
 					"name": "gm2_add_skew_y",
 					"extname": "",
 					"calltype": 12,
-					"helpline": "gm2_add_skew_y(y)",
+					"helpline": "gm2_add_skew_y(theta_y)",
 					"hidden": false,
 					"argtypes": [
 						2
