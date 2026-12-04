@@ -105,20 +105,20 @@ if (page == 0) {
         row_param[2] = gm2_par_alignment_center
         row_param[3] = gm2_par_alignment_far
 
-        gm2_draw_text(global.grid_mesh_col[0], global.grid_mesh_row[0], "point")
+        gm2_draw_text(grid_mesh_col[0], grid_mesh_row[0], "point")
         var i{}
         for (i = 1; i <= 3; i += 1) {
-            gm2_draw_text(global.grid_mesh_col[i], global.grid_mesh_row[0], col_header[i])
-            gm2_draw_text(global.grid_mesh_col[0], global.grid_mesh_row[i], row_header[i])
+            gm2_draw_text(grid_mesh_col[i], grid_mesh_row[0], col_header[i])
+            gm2_draw_text(grid_mesh_col[0], grid_mesh_row[i], row_header[i])
         }
 
         var row{}
         for (row = 1; row <= 3; row += 1) {
             var col{}
             for (col = 1; col <= 3; col += 1) {
-                draw_circle_color(global.grid_mesh_col[col], global.grid_mesh_row[row], 5, $e6b689, $e6b689, false)
+                draw_circle_color(grid_mesh_col[col], grid_mesh_row[row], 5, $e6b689, $e6b689, false)
                 gm2_set_alignment(col_param[col] | row_param[row])
-                gm2_draw_text(global.grid_mesh_col[col], global.grid_mesh_row[row], "Text")
+                gm2_draw_text(grid_mesh_col[col], grid_mesh_row[row], "Text")
             }
         }
 
@@ -135,21 +135,21 @@ if (page == 0) {
         )
 
         gm2_set_alignment(gm2_text_alignment_center | gm2_par_alignment_center)
-        gm2_draw_text(global.grid_mesh_col[0], global.grid_mesh_row[0], "box")
+        gm2_draw_text(grid_mesh_col[0], grid_mesh_row[0], "box")
         var i{}
         for (i = 1; i <= 3; i += 1) {
-            gm2_draw_text(global.grid_mesh_col[i], global.grid_mesh_row[0], col_header[i])
-            gm2_draw_text(global.grid_mesh_col[0], global.grid_mesh_row[i], row_header[i])
+            gm2_draw_text(grid_mesh_col[i], grid_mesh_row[0], col_header[i])
+            gm2_draw_text(grid_mesh_col[0], grid_mesh_row[i], row_header[i])
         }
 
-        gm2_set_max_size(global.grid_mesh_cell_width, global.grid_mesh_cell_height)
+        gm2_set_max_size(grid_mesh_cell_width, grid_mesh_cell_height)
         gm2_set_origin(.5, .5)
         var row{}
         for (row = 1; row <= 3; row += 1) {
             var col{}
             for (col = 1; col <= 3; col += 1) {
                 gm2_set_alignment(col_param[col] | row_param[row])
-                gm2_draw_text(global.grid_mesh_col[col], global.grid_mesh_row[row], "Text")
+                gm2_draw_text(grid_mesh_col[col], grid_mesh_row[row], "Text")
             }
         }
 
@@ -194,12 +194,12 @@ if (page == 0) {
 
         var i{}
         for (i = 1; i <= 2; i += 1) {
-            gm2_draw_text(global.grid_mesh_col[i], global.grid_mesh_row[0], col_header[i])
-            gm2_draw_text(global.grid_mesh_col[0], global.grid_mesh_row[i], row_header[i])
+            gm2_draw_text(grid_mesh_col[i], grid_mesh_row[0], col_header[i])
+            gm2_draw_text(grid_mesh_col[0], grid_mesh_row[i], row_header[i])
         }
 
         gm2_set_alignment(gm2_text_alignment_leading | gm2_par_alignment_near)
-        gm2_set_max_size(global.grid_mesh_cell_width, global.grid_mesh_cell_height)
+        gm2_set_max_size(grid_mesh_cell_width, grid_mesh_cell_height)
         gm2_set_origin(.5, .5)
         gm2_set_line_height(.9)
         var row{}
@@ -207,7 +207,7 @@ if (page == 0) {
             var col{}
             for (col = 1; col <= 2; col += 1) {
                 gm2_set_direction(col_param[col] | row_param[row])
-                gm2_draw_text(global.grid_mesh_col[col], global.grid_mesh_row[row], text[col])
+                gm2_draw_text(grid_mesh_col[col], grid_mesh_row[row], text[col])
             }
         }
 
@@ -238,16 +238,16 @@ if (page == 0) {
         gm2_set_alignment(gm2_text_alignment_center | gm2_par_alignment_center)
         var i{}
         for (i = 1; i <= 2; i += 1) {
-            gm2_draw_text(global.grid_mesh_col[i], global.grid_mesh_row[0], col_header[i])
+            gm2_draw_text(grid_mesh_col[i], grid_mesh_row[0], col_header[i])
         }
 
         gm2_set_alignment(gm2_text_alignment_leading | gm2_par_alignment_near)
-        gm2_set_max_size(global.grid_mesh_cell_width, global.grid_mesh_cell_height)
+        gm2_set_max_size(grid_mesh_cell_width, grid_mesh_cell_height)
         gm2_set_origin(.5, .5)
         var col{}
         for (col = 1; col <= 2; col += 1) {
             gm2_set_text_alignment(col_param[col])
-            gm2_draw_text(global.grid_mesh_col[col], global.grid_mesh_row[1], "The quick brown fox jumps over the lazy dog.")
+            gm2_draw_text(grid_mesh_col[col], grid_mesh_row[1], "The quick brown fox jumps over the lazy dog.")
         }
 
         gm2_load_options("")
@@ -276,14 +276,14 @@ if (page == 0) {
 
         var i{}
         for (i = 1; i <= 3; i += 1) {
-            gm2_draw_text(global.grid_mesh_col[0], global.grid_mesh_row[i], string(row_param[i]))
+            gm2_draw_text(grid_mesh_col[0], grid_mesh_row[i], string(row_param[i]))
         }
 
         var row{}
         for (row = 1; row <= 3; row += 1) {
-            draw_circle_color(global.grid_mesh_col[1], global.grid_mesh_row[row], 5, $e6b689, $e6b689, false)
+            draw_circle_color(grid_mesh_col[1], grid_mesh_row[row], 5, $e6b689, $e6b689, false)
             gm2_set_max_width(row_param[row])
-            gm2_draw_text(global.grid_mesh_col[1], global.grid_mesh_row[row], "It was the best of times, 这是一个最坏的时代, それは智慧の時代であり, 어리석음의 시대이기도 했다.")
+            gm2_draw_text(grid_mesh_col[1], grid_mesh_row[row], "It was the best of times, 这是一个最坏的时代, それは智慧の時代であり, 어리석음의 시대이기도 했다.")
         }
 
         gm2_load_options("")
@@ -319,11 +319,11 @@ if (page == 0) {
 
         var i{}
         for (i = 1; i <= 4; i += 1) {
-            gm2_draw_text(global.grid_mesh_col[i], global.grid_mesh_row[0], col_header[i])
+            gm2_draw_text(grid_mesh_col[i], grid_mesh_row[0], col_header[i])
         }
 
         gm2_set_alignment(gm2_text_alignment_leading | gm2_par_alignment_near)
-        gm2_set_max_size(global.grid_mesh_cell_width, global.grid_mesh_cell_height)
+        gm2_set_max_size(grid_mesh_cell_width, grid_mesh_cell_height)
         gm2_set_origin(.5, .5)
         gm2_set_line_height(.9)
         var col{}
@@ -334,7 +334,7 @@ if (page == 0) {
             }
 
             gm2_set_word_wrapping(col_param[col])
-            gm2_draw_text(global.grid_mesh_col[col], global.grid_mesh_row[1], text)
+            gm2_draw_text(grid_mesh_col[col], grid_mesh_row[1], text)
         }
 
         gm2_load_options("")
@@ -368,11 +368,11 @@ if (page == 0) {
 
         var i{}
         for (i = 1; i <= 3; i += 1) {
-            gm2_draw_text(global.grid_mesh_col[i], global.grid_mesh_row[0], col_header[i])
+            gm2_draw_text(grid_mesh_col[i], grid_mesh_row[0], col_header[i])
         }
 
         gm2_set_alignment(gm2_text_alignment_leading | gm2_par_alignment_near)
-        gm2_set_max_size(global.grid_mesh_cell_width, global.grid_mesh_cell_height)
+        gm2_set_max_size(grid_mesh_cell_width, grid_mesh_cell_height)
         gm2_set_origin(.5, .5)
         gm2_set_word_wrapping(gm2_word_wrapping_none)
         var col{}
@@ -383,7 +383,7 @@ if (page == 0) {
             }
 
             gm2_set_trimming(col_param[col])
-            gm2_draw_text(global.grid_mesh_col[col], global.grid_mesh_row[1], text)
+            gm2_draw_text(grid_mesh_col[col], grid_mesh_row[1], text)
         }
 
         gm2_load_options("")
@@ -425,16 +425,16 @@ if (page == 0) {
 
         var i{}
         for (i = 1; i <= 4; i += 1) {
-            gm2_draw_text(global.grid_mesh_col[i], global.grid_mesh_row[0], col_header[i])
+            gm2_draw_text(grid_mesh_col[i], grid_mesh_row[0], col_header[i])
         }
 
         gm2_set_alignment(gm2_text_alignment_leading | gm2_par_alignment_near)
-        gm2_set_max_size(global.grid_mesh_cell_width, global.grid_mesh_cell_height)
+        gm2_set_max_size(grid_mesh_cell_width, grid_mesh_cell_height)
         gm2_set_origin(.5, .5)
         var col{}
         for (col = 1; col <= 4; col += 1) {
             gm2_set_line_spacing(col_param1[col], col_param2[col])
-            gm2_draw_text(global.grid_mesh_col[col], global.grid_mesh_row[1], "The quick brown fox jumps over the lazy dog.")
+            gm2_draw_text(grid_mesh_col[col], grid_mesh_row[1], "The quick brown fox jumps over the lazy dog.")
         }
 
         gm2_load_options("")
@@ -476,16 +476,16 @@ if (page == 0) {
 
         var i{}
         for (i = 1; i <= 4; i += 1) {
-            gm2_draw_text(global.grid_mesh_col[i], global.grid_mesh_row[0], col_header[i])
+            gm2_draw_text(grid_mesh_col[i], grid_mesh_row[0], col_header[i])
         }
 
         gm2_set_alignment(gm2_text_alignment_leading | gm2_par_alignment_near)
-        gm2_set_max_size(global.grid_mesh_cell_width, global.grid_mesh_cell_height)
+        gm2_set_max_size(grid_mesh_cell_width, grid_mesh_cell_height)
         gm2_set_origin(.5, .5)
         var col{}
         for (col = 1; col <= 4; col += 1) {
             gm2_set_uniform_line_spacing(col_param1[col], col_param2[col])
-            gm2_draw_text(global.grid_mesh_col[col], global.grid_mesh_row[1], "The quick brown fox jumps over the lazy dog.")
+            gm2_draw_text(grid_mesh_col[col], grid_mesh_row[1], "The quick brown fox jumps over the lazy dog.")
         }
 
         gm2_load_options("")
@@ -514,16 +514,16 @@ if (page == 0) {
 
         var i{}
         for (i = 1; i <= 3; i += 1) {
-            gm2_draw_text(global.grid_mesh_col[0], global.grid_mesh_row[i], string(row_param[i]))
+            gm2_draw_text(grid_mesh_col[0], grid_mesh_row[i], string(row_param[i]))
         }
 
         gm2_set_alignment(gm2_text_alignment_leading | gm2_par_alignment_near)
-        gm2_set_max_size(global.grid_mesh_cell_width, global.grid_mesh_cell_height)
+        gm2_set_max_size(grid_mesh_cell_width, grid_mesh_cell_height)
         gm2_set_origin(.5, .5)
         var row{}
         for (row = 1; row <= 3; row += 1) {
             gm2_set_tab_spacing(row_param[row])
-            gm2_draw_text(global.grid_mesh_col[1], global.grid_mesh_row[row], chr(9) + "The quick brown fox jumps over the lazy dog.")
+            gm2_draw_text(grid_mesh_col[1], grid_mesh_row[row], chr(9) + "The quick brown fox jumps over the lazy dog.")
         }
 
         gm2_load_options("")
@@ -552,16 +552,16 @@ if (page == 0) {
 
         var i{}
         for (i = 1; i <= 3; i += 1) {
-            gm2_draw_text(global.grid_mesh_col[0], global.grid_mesh_row[i], string(row_param[i]))
+            gm2_draw_text(grid_mesh_col[0], grid_mesh_row[i], string(row_param[i]))
         }
 
         gm2_set_alignment(gm2_text_alignment_leading | gm2_par_alignment_near)
-        gm2_set_max_size(global.grid_mesh_cell_width, global.grid_mesh_cell_height)
+        gm2_set_max_size(grid_mesh_cell_width, grid_mesh_cell_height)
         gm2_set_origin(.5, .5)
         var row{}
         for (row = 1; row <= 3; row += 1) {
             gm2_set_letter_spacing(row_param[row])
-            gm2_draw_text(global.grid_mesh_col[1], global.grid_mesh_row[row], "The quick brown fox jumps over the lazy dog.")
+            gm2_draw_text(grid_mesh_col[1], grid_mesh_row[row], "The quick brown fox jumps over the lazy dog.")
         }
 
         gm2_load_options("")
@@ -591,27 +591,27 @@ if (page == 0) {
 
     var i{}
     for (i = 1; i <= 5; i += 1) {
-        gm2_draw_text(global.grid_mesh_col[0], global.grid_mesh_row[i], row_header[i])
+        gm2_draw_text(grid_mesh_col[0], grid_mesh_row[i], row_header[i])
     }
 
-    gm2_set_max_size(global.grid_mesh_cell_width, global.grid_mesh_cell_height)
+    gm2_set_max_size(grid_mesh_cell_width, grid_mesh_cell_height)
     gm2_set_origin(.5, .5)
 
     gm2_set_transform()
     gm2_add_translation(sin(current_time / 500) * 20, sin(current_time / 700) * 10)
-    gm2_draw_text(global.grid_mesh_col[1], global.grid_mesh_row[1], "Lorem ipsum dolor sit amet.")
+    gm2_draw_text(grid_mesh_col[1], grid_mesh_row[1], "Lorem ipsum dolor sit amet.")
 
     gm2_set_transform()
     gm2_add_scale(1 + sin(current_time / 600) * .5, 1 + sin(current_time / 750) * .5)
-    gm2_draw_text(global.grid_mesh_col[1], global.grid_mesh_row[2], "Lorem ipsum dolor sit amet.")
+    gm2_draw_text(grid_mesh_col[1], grid_mesh_row[2], "Lorem ipsum dolor sit amet.")
 
     gm2_set_transform()
     gm2_add_rotation(sin(current_time / 800) * pi / 18)
-    gm2_draw_text(global.grid_mesh_col[1], global.grid_mesh_row[3], "Lorem ipsum dolor sit amet.")
+    gm2_draw_text(grid_mesh_col[1], grid_mesh_row[3], "Lorem ipsum dolor sit amet.")
 
     gm2_set_transform()
     gm2_add_skew(sin(current_time / 500) * pi / 9, sin(current_time / 700) * pi / 18)
-    gm2_draw_text(global.grid_mesh_col[1], global.grid_mesh_row[4], "Lorem ipsum dolor sit amet.")
+    gm2_draw_text(grid_mesh_col[1], grid_mesh_row[4], "Lorem ipsum dolor sit amet.")
 
     var phase{ phase = current_time / 400 }
     gm2_set_transform()
@@ -619,7 +619,7 @@ if (page == 0) {
     gm2_add_scale(1.15, 1.15)
     gm2_add_skew_x(cos(phase) * pi / 15)
     gm2_add_translation(cos(phase) * 60, sin(phase) * 10)
-    gm2_draw_text(global.grid_mesh_col[1], global.grid_mesh_row[5], "Lorem ipsum dolor sit amet.")
+    gm2_draw_text(grid_mesh_col[1], grid_mesh_row[5], "Lorem ipsum dolor sit amet.")
 
     gm2_load_options("")
 } else if (page == 4) {
@@ -645,20 +645,20 @@ if (page == 0) {
     gm2_set_alignment(gm2_text_alignment_center | gm2_par_alignment_center)
     var i{}
     for (i = 1; i <= 5; i += 1) {
-        gm2_draw_text(global.grid_mesh_col[0], global.grid_mesh_row[i], row_header[i])
+        gm2_draw_text(grid_mesh_col[0], grid_mesh_row[i], row_header[i])
     }
 
-    gm2_set_max_size(global.grid_mesh_cell_width, global.grid_mesh_cell_height)
+    gm2_set_max_size(grid_mesh_cell_width, grid_mesh_cell_height)
     gm2_set_origin(.5, .5)
     gm2_save_options("item")
 
     var hue{ hue = current_time / 8 mod 360 }
     gm2_set_color(gm2_make_hsv(hue, 1, 1), gm2_make_hsv(hue - 90, 1, 1), gm2_make_hsv(hue - 180, 1, 1), gm2_make_hsv(hue - 270, 1, 1))
-    gm2_draw_text(global.grid_mesh_col[1], global.grid_mesh_row[1], "Lorem ipsum dolor sit amet.")
+    gm2_draw_text(grid_mesh_col[1], grid_mesh_row[1], "Lorem ipsum dolor sit amet.")
     gm2_load_options("item")
 
     gm2_set_opacity((1 + sin(current_time / 700)) / 2)
-    gm2_draw_text(global.grid_mesh_col[1], global.grid_mesh_row[2], "Lorem ipsum dolor sit amet.")
+    gm2_draw_text(grid_mesh_col[1], grid_mesh_row[2], "Lorem ipsum dolor sit amet.")
     gm2_load_options("item")
 
     gm2_load_options("")
