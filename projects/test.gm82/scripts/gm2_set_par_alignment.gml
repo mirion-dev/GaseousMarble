@@ -1,0 +1,1 @@
+return external_call(global.fn_gm2_set_par_alignment, argument0)

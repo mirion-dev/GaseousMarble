@@ -651,12 +651,7 @@ if (page == 0) {
     gm2_save_options("item")
 
     var hue{ hue = current_time / 8 mod 360 }
-    gm2_set_color(
-        gm2_make_hsv(hue, 1, 1),
-        gm2_make_hsv(hue - 90, 1, 1),
-        gm2_make_hsv(hue - 180, 1, 1),
-        gm2_make_hsv(hue - 270, 1, 1)
-    )
+    gm2_set_color(gm2_make_hsv(hue, 1, 1), gm2_make_hsv(hue - 90, 1, 1), gm2_make_hsv(hue - 180, 1, 1), gm2_make_hsv(hue - 270, 1, 1))
     gm2_draw_text(global.grid_mesh_col[1], global.grid_mesh_row[1], "Lorem ipsum dolor sit amet.")
     gm2_load_options("item")
 
@@ -666,10 +661,3 @@ if (page == 0) {
 
     gm2_load_options("")
 }
-#define KeyPress_32
-/*"/*'/**//* YYD ACTION
-lib_id=1
-action_id=603
-applies_to=self
-*/
-page = (page + 1) mod 5

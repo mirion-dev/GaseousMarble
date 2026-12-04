@@ -1,0 +1,1 @@
+return external_call(global.fn_gm2_set_baseline, argument0)

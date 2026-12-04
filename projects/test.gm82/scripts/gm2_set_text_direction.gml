@@ -1,0 +1,1 @@
+return external_call(global.fn_gm2_set_text_direction, argument0)

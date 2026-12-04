@@ -1,0 +1,1 @@
+return external_call(global.fn_gm2_set_uniform_line_spacing, argument0, argument1)

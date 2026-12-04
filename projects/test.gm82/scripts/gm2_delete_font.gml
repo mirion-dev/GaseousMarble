@@ -1,0 +1,1 @@
+return external_call(global.fn_gm2_delete_font, argument0)

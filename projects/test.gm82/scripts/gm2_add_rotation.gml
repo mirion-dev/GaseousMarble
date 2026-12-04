@@ -1,0 +1,1 @@
+return external_call(global.fn_gm2_add_rotation, argument0)

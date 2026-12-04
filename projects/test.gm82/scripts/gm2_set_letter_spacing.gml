@@ -1,0 +1,1 @@
+return external_call(global.fn_gm2_set_letter_spacing, argument0)

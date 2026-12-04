@@ -1,0 +1,1 @@
+return external_call(global.fn_gm2_add_skew_y, argument0)

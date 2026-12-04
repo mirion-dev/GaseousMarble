@@ -1,0 +1,1 @@
+return external_call(global.fn_gm2_get_word_wrapping)

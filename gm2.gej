@@ -867,58 +867,53 @@
 			],
 			"constants": [
 				{
-					"name": "gm2_font_weight_thin",
-					"value": "100",
+					"name": "gm2_font_stretch_condensed",
+					"value": "196608",
 					"hidden": false
 				},
 				{
-					"name": "gm2_font_weight_extra_light",
-					"value": "200",
+					"name": "gm2_font_stretch_expanded",
+					"value": "458752",
 					"hidden": false
 				},
 				{
-					"name": "gm2_font_weight_light",
-					"value": "300",
+					"name": "gm2_font_stretch_extra_condensed",
+					"value": "131072",
 					"hidden": false
 				},
 				{
-					"name": "gm2_font_weight_semi_light",
-					"value": "350",
+					"name": "gm2_font_stretch_extra_expanded",
+					"value": "524288",
 					"hidden": false
 				},
 				{
-					"name": "gm2_font_weight_normal",
-					"value": "400",
+					"name": "gm2_font_stretch_normal",
+					"value": "327680",
 					"hidden": false
 				},
 				{
-					"name": "gm2_font_weight_medium",
-					"value": "500",
+					"name": "gm2_font_stretch_semi_condensed",
+					"value": "262144",
 					"hidden": false
 				},
 				{
-					"name": "gm2_font_weight_semi_bold",
-					"value": "600",
+					"name": "gm2_font_stretch_semi_expanded",
+					"value": "393216",
 					"hidden": false
 				},
 				{
-					"name": "gm2_font_weight_bold",
-					"value": "700",
+					"name": "gm2_font_stretch_ultra_condensed",
+					"value": "65536",
 					"hidden": false
 				},
 				{
-					"name": "gm2_font_weight_extra_bold",
-					"value": "800",
+					"name": "gm2_font_stretch_ultra_expanded",
+					"value": "589824",
 					"hidden": false
 				},
 				{
-					"name": "gm2_font_weight_black",
-					"value": "900",
-					"hidden": false
-				},
-				{
-					"name": "gm2_font_weight_extra_black",
-					"value": "950",
+					"name": "gm2_font_style_italic",
+					"value": "8192",
 					"hidden": false
 				},
 				{
@@ -932,78 +927,73 @@
 					"hidden": false
 				},
 				{
-					"name": "gm2_font_style_italic",
-					"value": "8192",
+					"name": "gm2_font_weight_black",
+					"value": "900",
 					"hidden": false
 				},
 				{
-					"name": "gm2_font_stretch_ultra_condensed",
-					"value": "65536",
+					"name": "gm2_font_weight_bold",
+					"value": "700",
 					"hidden": false
 				},
 				{
-					"name": "gm2_font_stretch_extra_condensed",
-					"value": "131072",
+					"name": "gm2_font_weight_extra_black",
+					"value": "950",
 					"hidden": false
 				},
 				{
-					"name": "gm2_font_stretch_condensed",
-					"value": "196608",
+					"name": "gm2_font_weight_extra_bold",
+					"value": "800",
 					"hidden": false
 				},
 				{
-					"name": "gm2_font_stretch_semi_condensed",
-					"value": "262144",
+					"name": "gm2_font_weight_extra_light",
+					"value": "200",
 					"hidden": false
 				},
 				{
-					"name": "gm2_font_stretch_normal",
-					"value": "327680",
+					"name": "gm2_font_weight_light",
+					"value": "300",
 					"hidden": false
 				},
 				{
-					"name": "gm2_font_stretch_semi_expanded",
-					"value": "393216",
+					"name": "gm2_font_weight_medium",
+					"value": "500",
 					"hidden": false
 				},
 				{
-					"name": "gm2_font_stretch_expanded",
-					"value": "458752",
+					"name": "gm2_font_weight_normal",
+					"value": "400",
 					"hidden": false
 				},
 				{
-					"name": "gm2_font_stretch_extra_expanded",
-					"value": "524288",
+					"name": "gm2_font_weight_semi_bold",
+					"value": "600",
 					"hidden": false
 				},
 				{
-					"name": "gm2_font_stretch_ultra_expanded",
-					"value": "589824",
+					"name": "gm2_font_weight_semi_light",
+					"value": "350",
 					"hidden": false
 				},
 				{
-					"name": "gm2_text_alignment_leading",
-					"value": "0",
+					"name": "gm2_font_weight_thin",
+					"value": "100",
 					"hidden": false
 				},
 				{
-					"name": "gm2_text_alignment_trailing",
-					"value": "1",
+					"name": "gm2_infinity",
+					"value": "100000",
 					"hidden": false
 				},
 				{
-					"name": "gm2_text_alignment_center",
+					"name": "gm2_line_spacing_type_proportional",
 					"value": "2",
 					"hidden": false
 				},
 				{
-					"name": "gm2_text_alignment_justified",
-					"value": "3",
-					"hidden": false
-				},
-				{
-					"name": "gm2_par_alignment_near",
-					"value": "0",
+					"name": "gm2_line_spacing_type_uniform",
+					"value": "1",
 					"hidden": false
 				},
 				{
@@ -1017,6 +1007,41 @@
 					"hidden": false
 				},
 				{
+					"name": "gm2_par_alignment_near",
+					"value": "0",
+					"hidden": false
+				},
+				{
+					"name": "gm2_par_direction_btt",
+					"value": "16",
+					"hidden": false
+				},
+				{
+					"name": "gm2_par_direction_ttb",
+					"value": "0",
+					"hidden": false
+				},
+				{
+					"name": "gm2_text_alignment_center",
+					"value": "2",
+					"hidden": false
+				},
+				{
+					"name": "gm2_text_alignment_justified",
+					"value": "3",
+					"hidden": false
+				},
+				{
+					"name": "gm2_text_alignment_leading",
+					"value": "0",
+					"hidden": false
+				},
+				{
+					"name": "gm2_text_alignment_trailing",
+					"value": "1",
+					"hidden": false
+				},
+				{
 					"name": "gm2_text_direction_ltr",
 					"value": "0",
 					"hidden": false
@@ -1027,33 +1052,8 @@
 					"hidden": false
 				},
 				{
-					"name": "gm2_par_direction_ttb",
-					"value": "0",
-					"hidden": false
-				},
-				{
-					"name": "gm2_par_direction_btt",
-					"value": "16",
-					"hidden": false
-				},
-				{
-					"name": "gm2_word_wrapping_none",
+					"name": "gm2_trimming_char",
 					"value": "1",
-					"hidden": false
-				},
-				{
-					"name": "gm2_word_wrapping_char",
-					"value": "4",
-					"hidden": false
-				},
-				{
-					"name": "gm2_word_wrapping_word",
-					"value": "2",
-					"hidden": false
-				},
-				{
-					"name": "gm2_word_wrapping_whole_word",
-					"value": "3",
 					"hidden": false
 				},
 				{
@@ -1062,28 +1062,28 @@
 					"hidden": false
 				},
 				{
-					"name": "gm2_trimming_char",
-					"value": "1",
-					"hidden": false
-				},
-				{
 					"name": "gm2_trimming_word",
 					"value": "2",
 					"hidden": false
 				},
 				{
-					"name": "gm2_line_spacing_type_uniform",
+					"name": "gm2_word_wrapping_char",
+					"value": "4",
+					"hidden": false
+				},
+				{
+					"name": "gm2_word_wrapping_none",
 					"value": "1",
 					"hidden": false
 				},
 				{
-					"name": "gm2_line_spacing_type_proportional",
-					"value": "2",
+					"name": "gm2_word_wrapping_whole_word",
+					"value": "3",
 					"hidden": false
 				},
 				{
-					"name": "gm2_infinity",
-					"value": "100000",
+					"name": "gm2_word_wrapping_word",
+					"value": "2",
 					"hidden": false
 				}
 			]
@@ -1096,10 +1096,10 @@
 			"final": "",
 			"functions": [
 				{
-					"name": "gm2_new_font",
+					"name": "gm2_add_transform",
 					"extname": "",
 					"calltype": 2,
-					"helpline": "gm2_new_font(key,name,size,properties=0,locale=\"\")",
+					"helpline": "gm2_add_transform(...)",
 					"hidden": false,
 					"argtypes": null,
 					"returntype": 2
@@ -1114,15 +1114,6 @@
 					"returntype": 2
 				},
 				{
-					"name": "gm2_make_rgb",
-					"extname": "",
-					"calltype": 2,
-					"helpline": "gm2_make_rgb(...)",
-					"hidden": false,
-					"argtypes": null,
-					"returntype": 2
-				},
-				{
 					"name": "gm2_make_hsv",
 					"extname": "",
 					"calltype": 2,
@@ -1132,19 +1123,19 @@
 					"returntype": 2
 				},
 				{
-					"name": "gm2_set_transform",
+					"name": "gm2_make_rgb",
 					"extname": "",
 					"calltype": 2,
-					"helpline": "gm2_set_transform(...)",
+					"helpline": "gm2_make_rgb(...)",
 					"hidden": false,
 					"argtypes": null,
 					"returntype": 2
 				},
 				{
-					"name": "gm2_add_transform",
+					"name": "gm2_new_font",
 					"extname": "",
 					"calltype": 2,
-					"helpline": "gm2_add_transform(...)",
+					"helpline": "gm2_new_font(key,name,size,properties=0,locale=\"\")",
 					"hidden": false,
 					"argtypes": null,
 					"returntype": 2
@@ -1154,6 +1145,15 @@
 					"extname": "",
 					"calltype": 2,
 					"helpline": "gm2_set_color(...)",
+					"hidden": false,
+					"argtypes": null,
+					"returntype": 2
+				},
+				{
+					"name": "gm2_set_transform",
+					"extname": "",
+					"calltype": 2,
+					"helpline": "gm2_set_transform(...)",
 					"hidden": false,
 					"argtypes": null,
 					"returntype": 2

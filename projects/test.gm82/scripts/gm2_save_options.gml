@@ -1,0 +1,1 @@
+return external_call(global.fn_gm2_save_options, argument0)

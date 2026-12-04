@@ -1,0 +1,1 @@
+return external_call(global.fn_gm2_set_max_size, argument0, argument1)
