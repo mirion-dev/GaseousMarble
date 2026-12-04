@@ -20,4 +20,4 @@ if (argument_count >= 3) {
     }
 }
 
-return external_call(global.gm2_internal_make_rgb, arg0, arg1, arg2, arg3)
+return external_call(global.fn_gm2_hidden_make_rgb, arg0, arg1, arg2, arg3)

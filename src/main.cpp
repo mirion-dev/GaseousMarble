@@ -32,12 +32,12 @@ R saturating_cast(Real value) noexcept {
     return gm::saturating_cast<R>(value, -LayoutOption::INFINITY_, LayoutOption::INFINITY_);
 }
 
-API Real gm2_internal_init() noexcept {
+API Real gm2_hidden_init() noexcept {
     hook::d3d_reset([](D3DPRESENT_PARAMETERS*) noexcept { draw.dx_reset(); });
     return S_OK;
 }
 
-API Real gm2_internal_to_real(StringRef string) noexcept {
+API Real gm2_hidden_to_real(StringRef string) noexcept {
     return reinterpret_cast<usize>(string);
 }
 
@@ -45,8 +45,8 @@ StringRef from_real(Real real) noexcept {
     return reinterpret_cast<const char*>(static_cast<usize>(real));
 }
 
-API Real
-gm2_internal_new_font(Real raw_key, Real raw_name, Real raw_size, Real raw_properties, Real raw_locale) noexcept try {
+API Real gm2_hidden_new_font(Real raw_key, Real raw_name, Real raw_size, Real raw_properties, Real raw_locale) noexcept
+    try {
     std::string key{ from_real(raw_key) };
     if (key.empty()) {
         throw std::invalid_argument{ "Font key must not be empty" };
@@ -101,18 +101,18 @@ API Real gm2_delete_font(StringRef raw_key) noexcept {
     return S_OK;
 }
 
-API Real gm2_internal_draw_text(Real raw_x, Real raw_y, StringRef raw_text) noexcept try {
+API Real gm2_hidden_draw_text(Real raw_x, Real raw_y, StringRef raw_text) noexcept try {
     draw.text({ saturating_cast<f32>(raw_x), saturating_cast<f32>(raw_y) }, to_wstring(raw_text));
     return S_OK;
 }
 GM_CATCH_RETURN()
 
-API Real gm2_internal_draw_text4(Real raw_x, Real raw_y, StringRef raw_text, Real raw_color) noexcept {
+API Real gm2_hidden_draw_text4(Real raw_x, Real raw_y, StringRef raw_text, Real raw_color) noexcept {
     auto old_color{ draw.option().color };
     auto _{ wil::scope_exit([&] noexcept { draw.option().color = old_color; }) };
 
     draw.option().color.fill(swap_red_blue(saturating_cast<u32>(raw_color)));
-    return gm2_internal_draw_text(raw_x, raw_y, raw_text);
+    return gm2_hidden_draw_text(raw_x, raw_y, raw_text);
 }
 
 API Real gm2_save_options(StringRef raw_key) noexcept {
@@ -131,7 +131,7 @@ API Real gm2_load_options(StringRef raw_key) noexcept try {
 }
 GM_CATCH_RETURN()
 
-API Real gm2_internal_make_rgb(Real raw_red, Real raw_green, Real raw_blue, Real raw_alpha) noexcept {
+API Real gm2_hidden_make_rgb(Real raw_red, Real raw_green, Real raw_blue, Real raw_alpha) noexcept {
     return swap_red_blue(make_rgb(
         saturating_cast<u8>(raw_red),
         saturating_cast<u8>(raw_green),
@@ -140,7 +140,7 @@ API Real gm2_internal_make_rgb(Real raw_red, Real raw_green, Real raw_blue, Real
     ));
 }
 
-API Real gm2_internal_make_hsv(Real raw_hue, Real raw_saturation, Real raw_value, Real raw_alpha) noexcept {
+API Real gm2_hidden_make_hsv(Real raw_hue, Real raw_saturation, Real raw_value, Real raw_alpha) noexcept {
     return swap_red_blue(make_hsv(
         saturating_cast<f32>(raw_hue),
         std::clamp(saturating_cast<f32>(raw_saturation), 0.f, 1.f),
@@ -296,13 +296,13 @@ Eigen::Affine2f to_affine(Real raw_a00, Real raw_a01, Real raw_a10, Real raw_a11
 }
 
 API Real
-gm2_internal_set_transform(Real raw_a00, Real raw_a01, Real raw_a10, Real raw_a11, Real raw_dx, Real raw_dy) noexcept {
+gm2_hidden_set_transform(Real raw_a00, Real raw_a01, Real raw_a10, Real raw_a11, Real raw_dx, Real raw_dy) noexcept {
     draw.option().transform = to_affine(raw_a00, raw_a01, raw_a10, raw_a11, raw_dx, raw_dy);
     return S_OK;
 }
 
 API Real
-gm2_internal_add_transform(Real raw_a00, Real raw_a01, Real raw_a10, Real raw_a11, Real raw_dx, Real raw_dy) noexcept {
+gm2_hidden_add_transform(Real raw_a00, Real raw_a01, Real raw_a10, Real raw_a11, Real raw_dx, Real raw_dy) noexcept {
     draw.option().transform = to_affine(raw_a00, raw_a01, raw_a10, raw_a11, raw_dx, raw_dy) * draw.option().transform;
     return S_OK;
 }
@@ -353,7 +353,7 @@ API Real gm2_add_skew_y(Real raw_theta_y) noexcept {
     return gm2_add_skew(0, raw_theta_y);
 }
 
-API Real gm2_internal_set_color(Real raw_tl, Real raw_tr, Real raw_bl, Real raw_br) noexcept {
+API Real gm2_hidden_set_color(Real raw_tl, Real raw_tr, Real raw_bl, Real raw_br) noexcept {
     draw.option().color = { swap_red_blue(saturating_cast<u32>(raw_tl)),
                             swap_red_blue(saturating_cast<u32>(raw_tr)),
                             swap_red_blue(saturating_cast<u32>(raw_bl)),

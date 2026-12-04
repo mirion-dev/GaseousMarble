@@ -9,12 +9,12 @@ if (argument_count >= 4) {
     }
 }
 
-return gm2_internal_new_font(
-    gm2_internal_to_real(argument0),
-    gm2_internal_to_real(argument1),
+return gm2_hidden_new_font(
+    gm2_hidden_to_real(argument0),
+    gm2_hidden_to_real(argument1),
     argument2,
     arg3,
-    gm2_internal_to_real(arg4)
+    gm2_hidden_to_real(arg4)
 )
 
 #define gm2_make_rgb
@@ -40,7 +40,7 @@ if (argument_count >= 3) {
     }
 }
 
-return gm2_internal_make_rgb(arg0, arg1, arg2, arg3)
+return gm2_hidden_make_rgb(arg0, arg1, arg2, arg3)
 
 #define gm2_make_hsv
 var arg3{ arg3 = 1 }
@@ -48,7 +48,7 @@ if (argument_count >= 4) {
     arg3 = argument[3]
 }
 
-return gm2_internal_make_hsv(argument0, argument1, argument2, arg3)
+return gm2_hidden_make_hsv(argument0, argument1, argument2, arg3)
 
 #define gm2_set_transform
 var arg0{ arg0 = 1 }
@@ -69,7 +69,7 @@ if (argument_count >= 4) {
     }
 }
 
-return gm2_internal_set_transform(arg0, arg1, arg2, arg3, arg4, arg5)
+return gm2_hidden_set_transform(arg0, arg1, arg2, arg3, arg4, arg5)
 
 #define gm2_add_transform
 var arg4{ arg4 = 0 }
@@ -79,7 +79,7 @@ if (argument_count >= 6) {
     arg5 = argument[5]
 }
 
-return gm2_internal_add_transform(argument0, argument1, argument2, argument3, arg4, arg5)
+return gm2_hidden_add_transform(argument0, argument1, argument2, argument3, arg4, arg5)
 
 #define gm2_set_color
 var arg1{}
@@ -99,11 +99,11 @@ if (argument_count >= 4) {
     arg3 = argument0
 }
 
-return gm2_internal_set_color(argument0, arg1, arg2, arg3)
+return gm2_hidden_set_color(argument0, arg1, arg2, arg3)
 
 #define gm2_draw_text
 if (argument_count >= 4) {
-    return gm2_internal_draw_text4(argument0, argument1, argument2, argument[3])
+    return gm2_hidden_draw_text4(argument0, argument1, argument2, argument[3])
 }
 
-return gm2_internal_draw_text(argument0, argument1, argument2)
+return gm2_hidden_draw_text(argument0, argument1, argument2)

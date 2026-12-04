@@ -6,3 +6,4 @@ gm2_set_transform
 gm2_add_transform
 gm2_set_color
 gm2_draw_text
+gm2_hidden_init

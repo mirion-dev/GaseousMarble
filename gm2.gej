@@ -14,7 +14,7 @@
 			"filename": "gm2.dll",
 			"origname": "build/release/gm2.dll",
 			"kind": 1,
-			"init": "gm2_internal_init",
+			"init": "gm2_hidden_init",
 			"final": "",
 			"functions": [
 				{
@@ -483,7 +483,7 @@
 					"returntype": 2
 				},
 				{
-					"name": "gm2_internal_add_transform",
+					"name": "gm2_hidden_add_transform",
 					"extname": "",
 					"calltype": 12,
 					"helpline": "",
@@ -499,7 +499,7 @@
 					"returntype": 2
 				},
 				{
-					"name": "gm2_internal_draw_text",
+					"name": "gm2_hidden_draw_text",
 					"extname": "",
 					"calltype": 12,
 					"helpline": "",
@@ -512,7 +512,7 @@
 					"returntype": 2
 				},
 				{
-					"name": "gm2_internal_draw_text4",
+					"name": "gm2_hidden_draw_text4",
 					"extname": "",
 					"calltype": 12,
 					"helpline": "",
@@ -526,7 +526,7 @@
 					"returntype": 2
 				},
 				{
-					"name": "gm2_internal_init",
+					"name": "gm2_hidden_init",
 					"extname": "",
 					"calltype": 12,
 					"helpline": "",
@@ -535,7 +535,7 @@
 					"returntype": 2
 				},
 				{
-					"name": "gm2_internal_make_hsv",
+					"name": "gm2_hidden_make_hsv",
 					"extname": "",
 					"calltype": 12,
 					"helpline": "",
@@ -549,7 +549,7 @@
 					"returntype": 2
 				},
 				{
-					"name": "gm2_internal_make_rgb",
+					"name": "gm2_hidden_make_rgb",
 					"extname": "",
 					"calltype": 12,
 					"helpline": "",
@@ -563,7 +563,7 @@
 					"returntype": 2
 				},
 				{
-					"name": "gm2_internal_new_font",
+					"name": "gm2_hidden_new_font",
 					"extname": "",
 					"calltype": 12,
 					"helpline": "",
@@ -578,7 +578,7 @@
 					"returntype": 2
 				},
 				{
-					"name": "gm2_internal_set_color",
+					"name": "gm2_hidden_set_color",
 					"extname": "",
 					"calltype": 12,
 					"helpline": "",
@@ -592,7 +592,7 @@
 					"returntype": 2
 				},
 				{
-					"name": "gm2_internal_set_transform",
+					"name": "gm2_hidden_set_transform",
 					"extname": "",
 					"calltype": 12,
 					"helpline": "",
@@ -608,7 +608,7 @@
 					"returntype": 2
 				},
 				{
-					"name": "gm2_internal_to_real",
+					"name": "gm2_hidden_to_real",
 					"extname": "",
 					"calltype": 12,
 					"helpline": "",

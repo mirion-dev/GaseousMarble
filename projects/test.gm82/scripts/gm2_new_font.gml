@@ -8,10 +8,10 @@ if (argument_count >= 4) {
     }
 }
 
-return external_call(global.gm2_internal_new_font,
-    external_call(global.gm2_internal_to_real, argument0),
-    external_call(global.gm2_internal_to_real, argument1),
+return external_call(global.fn_gm2_hidden_new_font,
+    external_call(global.fn_gm2_hidden_to_real, argument0),
+    external_call(global.fn_gm2_hidden_to_real, argument1),
     argument2,
     arg3,
-    external_call(global.gm2_internal_to_real, arg4)
+    external_call(global.fn_gm2_hidden_to_real, arg4)
 )
