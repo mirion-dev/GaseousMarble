@@ -7,6 +7,12 @@ Professional, high-performance text rendering for #link("https://gm82.cherry-tre
 
 The example project is located at `projects/example.gm82`. You may need to place a #link("https://github.com/adobe-fonts/source-han-serif/releases")[suitable font] named `default.ttf` alongside the built game to display CJK characters correctly.
 
+- `Space`: Next page
+- `Shift` + `Space`: Previous page
+- Number: Nth page
+- `B`: Bold font
+- `I`: Italic font
+
 #quote[
     [!warning]
 
