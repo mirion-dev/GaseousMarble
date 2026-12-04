@@ -155,7 +155,7 @@ namespace gm {
             }
             transform.pretranslate(pos - Eigen::Vector2f::Constant(.5f));
 
-            static constexpr std::array UV_CORNERS{ std::array{ 0, 1, 2, 3 }, std::array{ 2, 0, 3, 1 } };
+            static constexpr std::array UV_CORNERS{ std::array{ 0, 1, 2, 3 }, std::array{ 1, 3, 0, 2 } };
 
             Eigen::Vector2f texture_size{ atlas.option().texture_size.cast<f32>() };
             std::unordered_map<wil::com_ptr<IDirect3DTexture8>, std::vector<Vertex>, Hash> batches;

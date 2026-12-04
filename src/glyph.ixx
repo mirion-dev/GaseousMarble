@@ -88,7 +88,7 @@ namespace gm {
             } else {
                 for (usize j{}; j < size.y(); ++j) {
                     for (usize i{}; i < size.x(); ++i) {
-                        _data[pos.y() + j, pos.x() + i] = data[i, size.y() - 1 - j];
+                        _data[pos.y() + j, pos.x() + i] = data[size.x() - 1 - i, j];
                     }
                 }
             }
