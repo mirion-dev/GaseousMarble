@@ -4,7 +4,7 @@ lib_id=1
 action_id=603
 applies_to=self
 */
-var name{ name = "Source Han Serif SC" }
+var name{ name = "default.ttf" }
 gm2_new_font("default", name, 18)
 gm2_new_font("default_bold", name, 18, gm2_font_weight_bold)
 gm2_new_font("default_italic", name, 18, gm2_font_style_italic)
