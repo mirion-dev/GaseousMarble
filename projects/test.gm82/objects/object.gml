@@ -142,58 +142,58 @@ globalvar gm2_line_spacing_type_proportional{ gm2_line_spacing_type_proportional
 globalvar gm2_line_spacing_type_uniform     { gm2_line_spacing_type_uniform      = 1 }
 
 external_call(global.gm2_internal_init)
-gm2_new_font("default", "Source Han Serif SC", 18)
+
+var name{ name = "Source Han Serif SC" }
+gm2_new_font("default", name, 18)
+gm2_new_font("default_bold", name, 18, gm2_font_weight_bold)
+gm2_new_font("default_italic", name, 18, gm2_font_style_italic)
+gm2_new_font("default_bold_italic", name, 18, gm2_font_weight_bold | gm2_font_style_italic)
+
 external_call(global.gm2_set_font, "default")
 external_call(global.gm2_save_options, "")
 
+bold   = false
+italic = false
+
 page  = 0
 total = 5
-#define KeyPress_32
+#define KeyPress_1
 /*"/*'/**//* YYD ACTION
 lib_id=1
 action_id=603
 applies_to=self
 */
-if (!keyboard_check(vk_shift)) {
-    page = (page + 1) mod total
-} else {
-    page = (page - 1 + total) mod total
+var font_changed{ font_changed = false }
+if (keyboard_lastkey == ord("B")) {
+    bold = !bold
+    font_changed = true
+} else if (keyboard_lastkey == ord("I")) {
+    italic = !italic
+    font_changed = true
 }
-#define KeyPress_49
-/*"/*'/**//* YYD ACTION
-lib_id=1
-action_id=603
-applies_to=self
-*/
-page = 0
-#define KeyPress_50
-/*"/*'/**//* YYD ACTION
-lib_id=1
-action_id=603
-applies_to=self
-*/
-page = 1
-#define KeyPress_51
-/*"/*'/**//* YYD ACTION
-lib_id=1
-action_id=603
-applies_to=self
-*/
-page = 2
-#define KeyPress_52
-/*"/*'/**//* YYD ACTION
-lib_id=1
-action_id=603
-applies_to=self
-*/
-page = 3
-#define KeyPress_53
-/*"/*'/**//* YYD ACTION
-lib_id=1
-action_id=603
-applies_to=self
-*/
-page = 4
+
+if (font_changed) {
+    var key{ key = "default" }
+    if (bold) {
+        key += "_bold"
+    }
+    if (italic) {
+        key += "_italic"
+    }
+
+    external_call(global.gm2_set_font, key)
+    external_call(global.gm2_save_options, "")
+}
+
+if (keyboard_lastkey == vk_space) {
+    if (!keyboard_check(vk_shift)) {
+        page = (page + 1) mod total
+    } else {
+        page = (page - 1 + total) mod total
+    }
+} else if (keyboard_lastkey > ord("0") && keyboard_lastkey <= ord("0") + total) {
+    page = keyboard_lastkey - ord("0") - 1
+}
 #define Draw_0
 /*"/*'/**//* YYD ACTION
 lib_id=1
