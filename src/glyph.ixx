@@ -107,7 +107,7 @@ namespace gm {
         Eigen::Vector2<usize> start{ 0, 0 };
         Eigen::Vector2<usize> end{ 0, 0 };
         Eigen::Vector2<isize> offset{ 0, 0 };
-        bool is_sideways{};
+        bool orientation{};
     };
 
     export struct GlyphSpec : GlyphDesc {

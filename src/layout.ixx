@@ -22,6 +22,8 @@ namespace gm {
 
     export struct GlyphInstance : GlyphSpec {
         Eigen::Vector2f pos;
+        DWRITE_GLYPH_ORIENTATION_ANGLE orientation;
+        bool is_sideways;
     };
 
     class LayoutCollector : public winrt::implements<LayoutCollector, env::DwTextRenderer> {
@@ -118,8 +120,7 @@ namespace gm {
             );
         }
 
-        // UNSUPPORTED: `orientationAngle`    ; used for vertical writing
-        // UNSUPPORTED: `glyph_run.isSideways`; used for vertical writing
+        // NOT PLANNED: Arguments used for vertical writing (`orientation_angle` and `glyph_run.isSideways`)
         STDMETHODIMP DrawGlyphRun(
             void* client_drawing_context,
             FLOAT baseline_origin_x,
@@ -227,6 +228,8 @@ namespace gm {
 
         static constexpr f32 INFINITY_{ 1e5 };
 
+        // `DEFAULT` is disabled because it is a special case of `PROPORTIONAL`
+        // NOT PLANNED: Advanced typography properties (`leadingBefore` and `fontLineGapUsage`)
         struct LineSpacing {
             DWRITE_LINE_SPACING_METHOD type{ DWRITE_LINE_SPACING_METHOD_PROPORTIONAL };
             f32 line_height{ 1 };
@@ -240,13 +243,12 @@ namespace gm {
         };
 
         // [IDWriteTextFormat]
-        // UNSUPPORTED: Enumerators used for vertical writing
+        // NOT PLANNED: Enumerators used for vertical writing
         Direction direction;
         Alignment alignment;
-        // UNSUPPORTED: `WRAP`; `EMERGENCY_BREAK` and `WHOLE_WORD` are more specific
+        // `WRAP` is disabled because `EMERGENCY_BREAK` and `WHOLE_WORD` are more specific
         DWRITE_WORD_WRAPPING word_wrapping{ DWRITE_WORD_WRAPPING_WHOLE_WORD };
-        // UNSUPPORTED: `trimmingOptions.{delimiter,delimiterCount}`
-        // UNSUPPORTED: `trimmingSign`                              ; inline object
+        // NOT PLANNED: Delimiters (`trimmingOptions.{delimiter,delimiterCount}`) and inline objects (`trimmingSign`)
         DWRITE_TRIMMING_GRANULARITY trimming{};
         f32 tab_spacing{ 48 };
 
@@ -254,26 +256,21 @@ namespace gm {
         FontManager* font_manager{};
         usize font_id{ static_cast<usize>(-1) };
         Eigen::Vector2f max_size{ 0, 0 };
-        // UNSUPPORTED: `Underline`, `Strikethrough`, `Strikethrough`; decorations
-        // UNSUPPORTED: `InlineObject`
-        // UNSUPPORTED: `Typography`                                 ; advanced typography properties
+        // NOT PLANNED: Decorations (`Underline`, `Strikethrough` and `DrawingEffect`),
+        //              inline objects (`InlineObject`) and advanced typography properties (`Typography`)
 
         // [IDWriteTextLayout1]
         f32 letter_spacing{}; // Simulated by `CharacterSpacing`
-        // UNSUPPORTED: `PairKerning`; advanced typography property
+        // NOT PLANNED: Advanced typography properties (`PairKerning`)
 
         // [IDWriteTextLayout2]
-        // UNSUPPORTED: `VerticalGlyphOrientation`                            ; used for vertical writing
-        // UNSUPPORTED: `LastLineWrapping`, `OpticalAlignment`, `FontFallback`; advanced typography properties
+        // NOT PLANNED: All methods are used for advanced typography properties
 
         // [IDWriteTextLayout3]
-        // UNSUPPORTED: `DEFAULT`                          ; `PROPORTIONAL` is superior
-        // UNSUPPORTED: `leadingBefore`, `fontLineGapUsage`; advanced typography properties
         LineSpacing line_spacing;
 
         // [IDWriteTextLayout4]
-        // UNSUPPORTED: `FontAxisValues`   ; VF
-        // UNSUPPORTED: `AutomaticFontAxes`; VF
+        // NOT PLANNED: All methods are used for VF
 
         DWRITE_TEXT_ALIGNMENT text_alignment() const noexcept {
             return static_cast<DWRITE_TEXT_ALIGNMENT>(alignment[0]);
