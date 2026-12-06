@@ -135,11 +135,9 @@ namespace gm {
 
             auto& [glyphs, text_aabb]{ _cache->get({ text, _option }) };
             GlyphAtlas& atlas{ _option.font()->atlas };
-            auto glyph_meta{ atlas.get(
-                glyphs,
-                [](const GlyphInstance& glyph) noexcept -> const GlyphDesc& { return glyph; },
-                [](const GlyphInstance& glyph) noexcept -> const GlyphSpec& { return glyph; }
-            ) };
+            auto glyph_meta{ atlas.get(glyphs, [](const GlyphInstance& glyph) noexcept -> const GlyphSpec& {
+                return glyph;
+            }) };
 
             auto device{ env::d3d().device };
             D3DVIEWPORT8 d3d_view;

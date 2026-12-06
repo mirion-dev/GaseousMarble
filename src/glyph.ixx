@@ -95,11 +95,12 @@ namespace gm {
         }
     };
 
-    export struct GlyphDesc {
+    export struct GlyphSpec {
         wil::com_ptr<env::DwFontFace> face;
         u16 gid;
+        f32 size;
 
-        friend bool operator==(GlyphDesc left, GlyphDesc right) noexcept = default;
+        friend bool operator==(const GlyphSpec& left, const GlyphSpec& right) noexcept = default;
     };
 
     export struct GlyphMeta {
@@ -110,21 +111,17 @@ namespace gm {
         bool orientation{};
     };
 
-    export struct GlyphSpec : GlyphDesc {
-        f32 size;
-    };
-
     export class GlyphAtlas {
         struct Hash {
-            usize operator()(GlyphDesc value) const noexcept {
-                return hash_combine(gm::Hash{}, value.face, value.gid);
+            usize operator()(const GlyphSpec& value) const noexcept {
+                return hash_combine(gm::Hash{}, value.face, value.gid, value.size);
             }
         };
 
         AtlasOption _option{ .max_texture_num = 0 };
         RasterOption _raster_option;
 
-        std::unordered_map<GlyphDesc, GlyphMeta, Hash> _data;
+        std::unordered_map<GlyphSpec, GlyphMeta, Hash> _data;
         usize _texture_num{};
         wil::com_ptr<IDirect3DTexture8> _current_texture;
         rectpack2D::empty_spaces<true> _current_bin{ {} };
@@ -155,20 +152,20 @@ namespace gm {
             return _raster_option;
         }
 
-        template <std::ranges::input_range R, class DescFn, class SpecFn>
-        std::vector<const GlyphMeta*> get(R&& items, DescFn&& desc_func, SpecFn&& spec_func) {
+        template <std::ranges::input_range R, class SpecFn>
+        std::vector<const GlyphMeta*> get(R&& items, SpecFn&& spec_func) {
             assert(*this);
 
             TextureLock lock;
             std::vector<const GlyphMeta*> result;
             for (auto& item : std::forward<R>(items)) {
-                auto iter{ _data.find(std::forward<DescFn>(desc_func)(item)) };
+                GlyphSpec spec{ std::forward<SpecFn>(spec_func)(item) };
+                auto iter{ _data.find(spec) };
                 if (iter != _data.end()) {
                     result.push_back(&iter->second);
                     continue;
                 }
 
-                GlyphSpec spec{ std::forward<SpecFn>(spec_func)(item) };
                 DWRITE_GLYPH_RUN run{ spec.face.get(), spec.size, 1, &spec.gid };
                 DWRITE_RENDERING_MODE1 antialiasing{ spec.size < _raster_option.min_antialiasing_size.x()
                                                          ? DWRITE_RENDERING_MODE1_ALIASED
@@ -197,7 +194,7 @@ namespace gm {
                 Eigen::Vector2<isize> end{ aabb.right, aabb.bottom };
                 Eigen::Vector2<usize> size{ (end - start).cast<usize>() };
                 if ((size.array() == 0).any()) {
-                    result.push_back(&_data.try_emplace(static_cast<GlyphDesc>(spec)).first->second);
+                    result.push_back(&_data.try_emplace(spec).first->second);
                     continue;
                 }
 
@@ -253,16 +250,10 @@ namespace gm {
                 _current_texture = texture;
                 _current_bin = std::move(bin);
 
-                result.push_back(&_data
-                                      .try_emplace(
-                                          static_cast<GlyphDesc>(spec),
-                                          _current_texture,
-                                          pos,
-                                          pos + size,
-                                          start,
-                                          insert_result->flipped
-                                      )
-                                      .first->second);
+                result.push_back(
+                    &_data.try_emplace(spec, _current_texture, pos, pos + size, start, insert_result->flipped)
+                         .first->second
+                );
             }
 
             return result;
