@@ -25,7 +25,23 @@ namespace gm {
         f32 size{};
         Properties properties{ DWRITE_FONT_WEIGHT_NORMAL, DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL };
         std::wstring locale{ L"en-US" };
+        DWRITE_FONT_SIMULATIONS simulations{};
 
+    private:
+        static DWRITE_FONT_SIMULATIONS
+        _get_simulations(const wil::com_ptr<env::DwFontFamily>& family, const Properties properties) {
+            wil::com_ptr<IDWriteFont> font_base;
+            GM_THROW_IF_FAILED(family->GetFirstMatchingFont(
+                static_cast<DWRITE_FONT_WEIGHT>(properties[0]),
+                static_cast<DWRITE_FONT_STRETCH>(properties[2]),
+                static_cast<DWRITE_FONT_STYLE>(properties[1]),
+                &font_base
+            ));
+            wil::com_ptr font{ font_base.query<env::DwFont>() };
+            return font->GetSimulations();
+        }
+
+    public:
         static FontDesc from(std::wstring_view path, f32 size, Properties properties, std::wstring_view locale) {
             wil::com_ptr<env::DwFontSetBuilder> builder;
             GM_THROW_IF_FAILED(env::dw().factory->CreateFontSetBuilder(&builder));
@@ -56,12 +72,28 @@ namespace gm {
             GM_THROW_IF_FAILED(names->GetString(0, name.data(), name.size()));
             name.pop_back();
 
-            return { collection, std::move(name), size, properties, std::wstring{ locale } };
+            return { collection, std::move(name),        size,
+                     properties, std::wstring{ locale }, _get_simulations(family, properties) };
         }
 
         static FontDesc from_system(std::wstring_view name, f32 size, Properties properties, std::wstring_view locale) {
-            // TODO
-            return { {}, std::wstring{ name }, size, properties, std::wstring{ locale } };
+            wil::com_ptr<IDWriteFontCollection> collection_base;
+            GM_THROW_IF_FAILED(env::dw().factory->GetSystemFontCollection(&collection_base));
+            wil::com_ptr collection{ collection_base.query<env::DwFontCollection>() };
+
+            std::wstring name_str{ name };
+            u32 index;
+            BOOL exists;
+            GM_THROW_IF_FAILED(collection->FindFamilyName(name_str.data(), &index, &exists));
+            if (!exists) {
+                throw std::runtime_error{ "Font name not found" };
+            }
+
+            wil::com_ptr<env::DwFontFamily> family;
+            GM_THROW_IF_FAILED(collection->GetFontFamily(index, &family));
+
+            return { collection, std::move(name_str),    size,
+                     properties, std::wstring{ locale }, _get_simulations(family, properties) };
         }
 
         DWRITE_FONT_WEIGHT weight() const noexcept {

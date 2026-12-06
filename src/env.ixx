@@ -137,6 +137,7 @@ namespace gm::env {
         // Latest `IDWriteFontCollection3` requires Windows 10, Version 1803
         using DwFontCollection = IDWriteFontCollection2;
         using DwFontFamily = IDWriteFontFamily2;
+        using DwFont = IDWriteFont3;
         using DwFontFace = IDWriteFontFace5;
         using DwLocalizedStrings = IDWriteLocalizedStrings;
         using DwGlyphRunAnalysis = IDWriteGlyphRunAnalysis;
