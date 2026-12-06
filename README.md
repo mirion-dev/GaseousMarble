@@ -42,7 +42,6 @@ The example project is located at `projects/example.gm82`. You may need to place
 | --- | --- | --- |
 | `atlas.texture_size` | `[1024, 1024]` | Texture size of glyph atlases |
 | `atlas.max_texture_num` | `16` | Maximum number of textures for each glyph atlas |
-| `raster.min_antialiasing_size` | `[0, 0]` | Font antialiasing thresholds |
 | `layout_cache_size` | `1024` | Maximum number of cached layouts |
 
 <h2><code>gm2_new_font(key, name, size, properties = 0, locale = "")</code></h2>

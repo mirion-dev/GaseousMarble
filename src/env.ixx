@@ -38,14 +38,6 @@ namespace gm {
         }
     };
 
-    export struct RasterOption {
-        Eigen::Vector2<f32> min_antialiasing_size{ 0, 0 };
-
-        bool is_valid() const noexcept {
-            return 0 <= min_antialiasing_size.x() && min_antialiasing_size.x() <= min_antialiasing_size.y();
-        }
-    };
-
 }
 
 namespace gm::env {
@@ -54,11 +46,10 @@ namespace gm::env {
 
     export struct Config {
         AtlasOption atlas;
-        RasterOption raster;
         usize layout_cache_size{ 1024 };
 
         bool is_valid() const noexcept {
-            return atlas.is_valid() && raster.is_valid() && layout_cache_size > 0;
+            return atlas.is_valid() && layout_cache_size > 0;
         }
     };
 

@@ -73,7 +73,7 @@ API Real gm2_hidden_new_font(Real raw_key, Real raw_name, Real raw_size, Real ra
         throw std::invalid_argument{ "Invalid font description" };
     }
 
-    Font font{ std::move(desc), { env::config().atlas, env::config().raster } };
+    Font font{ std::move(desc), env::config().atlas };
     auto iter{ id_map.find(key) };
     if (iter == id_map.end()) {
         iter = id_map.try_emplace(std::move(key), font_manager.insert(std::move(font))).first;

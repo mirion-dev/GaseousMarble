@@ -119,7 +119,6 @@ namespace gm {
         };
 
         AtlasOption _option{ .max_texture_num = 0 };
-        RasterOption _raster_option;
 
         std::unordered_map<GlyphSpec, GlyphMeta, Hash> _data;
         usize _texture_num{};
@@ -129,10 +128,10 @@ namespace gm {
     public:
         GlyphAtlas() noexcept = default;
 
-        GlyphAtlas(AtlasOption option, RasterOption raster_option) noexcept
-            : _option{ std::move(option) }, _raster_option{ std::move(raster_option) } {
+        GlyphAtlas(AtlasOption option) noexcept
+            : _option{ std::move(option) } {
 
-            assert(_option.is_valid() && _raster_option.is_valid());
+            assert(_option.is_valid());
         }
 
         GlyphAtlas(GlyphAtlas&&) noexcept = default;
@@ -145,11 +144,6 @@ namespace gm {
         const AtlasOption& option() const noexcept {
             assert(*this);
             return _option;
-        }
-
-        const RasterOption& raster_option() const noexcept {
-            assert(*this);
-            return _raster_option;
         }
 
         template <std::ranges::input_range R, class SpecFn>
@@ -167,17 +161,12 @@ namespace gm {
                 }
 
                 DWRITE_GLYPH_RUN run{ spec.face.get(), spec.size, 1, &spec.gid };
-                DWRITE_RENDERING_MODE1 antialiasing{ spec.size < _raster_option.min_antialiasing_size.x()
-                                                         ? DWRITE_RENDERING_MODE1_ALIASED
-                                                     : spec.size < _raster_option.min_antialiasing_size.y()
-                                                         ? DWRITE_RENDERING_MODE1_NATURAL
-                                                         : DWRITE_RENDERING_MODE1_NATURAL_SYMMETRIC };
                 wil::com_ptr<env::DwGlyphRunAnalysis> rasterizer;
                 GM_THROW_IF_FAILED(
                     env::dw().factory->CreateGlyphRunAnalysis(
                         &run,
                         nullptr,
-                        antialiasing,
+                        DWRITE_RENDERING_MODE1_NATURAL_SYMMETRIC,
                         DWRITE_MEASURING_MODE_NATURAL,
                         DWRITE_GRID_FIT_MODE_DISABLED,
                         DWRITE_TEXT_ANTIALIAS_MODE_GRAYSCALE,
