@@ -67,9 +67,8 @@ API Real gm2_hidden_new_font(Real raw_key, Real raw_name, Real raw_size, Real ra
         locale = env::system().user_locale;
     }
 
-    FontDesc desc{ std::filesystem::is_regular_file(name)
-                       ? FontDesc::from(name, size, properties, locale)
-                       : FontDesc{ {}, std::move(name), size, properties, std::move(locale) } };
+    FontDesc desc{ std::filesystem::is_regular_file(name) ? FontDesc::from(name, size, properties, locale)
+                                                          : FontDesc::from_system(name, size, properties, locale) };
     if (!desc.is_valid()) {
         throw std::invalid_argument{ "Invalid font description" };
     }

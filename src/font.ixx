@@ -43,36 +43,25 @@ namespace gm {
                 )
             );
 
-            wil::com_ptr<env::DwLocalizedStrings> names;
-            BOOL exists;
-            GM_THROW_IF_FAILED(
-                set->GetPropertyValues(0, DWRITE_FONT_PROPERTY_ID_WEIGHT_STRETCH_STYLE_FAMILY_NAME, &exists, &names)
-            );
-            if (!exists) {
-                throw std::runtime_error{ "Font name not found" };
-            }
+            wil::com_ptr<env::DwFontFamily> family;
+            GM_THROW_IF_FAILED(collection->GetFontFamily(0, &family));
 
-            std::wstring locale_name{ locale };
-            u32 index;
-            BOOL locale_exists;
-            GM_THROW_IF_FAILED(names->FindLocaleName(locale_name.data(), &index, &locale_exists));
-            if (!locale_exists && locale_name != L"en-US") {
-                GM_WARN("Failed to find the specified locale, falling back to \"en-US\".");
-                GM_THROW_IF_FAILED(names->FindLocaleName(L"en-US", &index, &locale_exists));
-            }
-            if (!locale_exists) {
-                GM_WARN("Failed to find the specified locale, falling back to the first font family.");
-                index = 0;
-            }
+            wil::com_ptr<env::DwLocalizedStrings> names;
+            GM_THROW_IF_FAILED(family->GetFamilyNames(&names));
 
             u32 name_size;
-            GM_THROW_IF_FAILED(names->GetStringLength(index, &name_size));
+            GM_THROW_IF_FAILED(names->GetStringLength(0, &name_size));
 
             std::wstring name(name_size + 1, '\0');
-            GM_THROW_IF_FAILED(names->GetString(index, name.data(), name.size()));
+            GM_THROW_IF_FAILED(names->GetString(0, name.data(), name.size()));
             name.pop_back();
 
-            return { collection, std::move(name), size, properties, std::move(locale_name) };
+            return { collection, std::move(name), size, properties, std::wstring{ locale } };
+        }
+
+        static FontDesc from_system(std::wstring_view name, f32 size, Properties properties, std::wstring_view locale) {
+            // TODO
+            return { {}, std::wstring{ name }, size, properties, std::wstring{ locale } };
         }
 
         DWRITE_FONT_WEIGHT weight() const noexcept {

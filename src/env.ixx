@@ -131,12 +131,13 @@ namespace gm::env {
     export {
         // Latest `IDWriteFactory7` requires Windows 10, Version 1803
         using DwFactory = IDWriteFactory6;
-        using DwFontFace = IDWriteFontFace5;
-        // Latest `IDWriteFontSet4` requires Windows 11, Version 22H2
-        using DwFontSet = IDWriteFontSet1;
         using DwFontSetBuilder = IDWriteFontSetBuilder2;
+        // Later `IDWriteFontSet2` requires Windows 10, Version 1803
+        using DwFontSet = IDWriteFontSet1;
         // Latest `IDWriteFontCollection3` requires Windows 10, Version 1803
         using DwFontCollection = IDWriteFontCollection2;
+        using DwFontFamily = IDWriteFontFamily2;
+        using DwFontFace = IDWriteFontFace5;
         using DwLocalizedStrings = IDWriteLocalizedStrings;
         using DwGlyphRunAnalysis = IDWriteGlyphRunAnalysis;
         using DwTextRenderer = IDWriteTextRenderer1;
