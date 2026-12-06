@@ -21,13 +21,23 @@ import gm.font;
 namespace gm {
 
     export struct GlyphInstance : GlyphSpec {
+        enum class FakeOblique {
+            none,
+            horizontal,
+            vertical
+        };
+
         Eigen::Vector2f pos;
         DWRITE_GLYPH_ORIENTATION_ANGLE orientation;
-        bool is_sideways;
+        FakeOblique fake_oblique;
     };
 
     class LayoutCollector : public winrt::implements<LayoutCollector, env::DwTextRenderer> {
     public:
+        struct Context {
+            std::vector<GlyphInstance>& glyphs;
+        };
+
         STDMETHODIMP IsPixelSnappingDisabled(void* client_drawing_context, BOOL* is_disabled) noexcept override {
             *is_disabled = true;
             return S_OK;
@@ -133,7 +143,7 @@ namespace gm {
         ) noexcept override {
             assert(client_drawing_context != nullptr);
 
-            auto& glyphs{ *static_cast<std::vector<GlyphInstance>*>(client_drawing_context) };
+            Context& context{ *static_cast<Context*>(client_drawing_context) };
             Eigen::Vector2f pos{ baseline_origin_x, baseline_origin_y };
 
             wil::com_ptr_nothrow face_base{ glyph_run->fontFace };
@@ -180,7 +190,7 @@ namespace gm {
                     pos.x() -= advance;
                 }
 
-                glyphs.emplace_back(spec, draw_pos);
+                context.glyphs.emplace_back(spec, draw_pos);
             }
 
             return S_OK;
@@ -344,17 +354,17 @@ namespace gm {
         static Layout from(const LayoutSpecRef& spec) {
             assert(spec.option.is_valid());
 
-            const Font& font{ *spec.option.font() };
+            const FontDesc& font_desc{ spec.option.font()->desc };
             wil::com_ptr<IDWriteTextFormat> format_base;
             GM_THROW_IF_FAILED(
                 env::dw().factory->CreateTextFormat(
-                    font.desc.name.data(),
-                    font.desc.collection.get(),
-                    font.desc.weight(),
-                    font.desc.style(),
-                    font.desc.stretch(),
-                    font.desc.size,
-                    font.desc.locale.data(),
+                    font_desc.name.data(),
+                    font_desc.collection.get(),
+                    font_desc.weight(),
+                    font_desc.style(),
+                    font_desc.stretch(),
+                    font_desc.size,
+                    font_desc.locale.data(),
                     &format_base
                 )
             );
@@ -442,9 +452,10 @@ namespace gm {
             GM_THROW_IF_FAILED(layout->SetLineSpacing(&line_spacing));
 
             Layout result;
+            LayoutCollector::Context context{ result.glyphs };
             wil::com_ptr<LayoutCollector> collector;
             collector.attach(winrt::make_self<LayoutCollector>().detach());
-            GM_THROW_IF_FAILED(layout->Draw(&result.glyphs, collector.get(), draw_pos.x(), draw_pos.y()));
+            GM_THROW_IF_FAILED(layout->Draw(&context, collector.get(), draw_pos.x(), draw_pos.y()));
 
             DWRITE_TEXT_METRICS metrics;
             GM_THROW_IF_FAILED(layout->GetMetrics(&metrics));
