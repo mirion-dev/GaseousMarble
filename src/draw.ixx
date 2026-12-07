@@ -156,7 +156,7 @@ namespace gm {
             static constexpr std::array UV_CORNERS{ std::array{ 0, 1, 2, 3 }, std::array{ 1, 3, 0, 2 } };
 
             Eigen::Vector2f texture_size{ atlas.option().texture_size.cast<f32>() };
-            std::unordered_map<wil::com_ptr<IDirect3DTexture8>, std::vector<Vertex>, Hash> batches;
+            std::unordered_map<wil::com_ptr<IDirect3DTexture8>, std::vector<Vertex>> batches;
             for (auto [glyph, meta] : std::views::zip(glyphs, glyph_meta)) {
                 if (!meta->texture) {
                     continue;

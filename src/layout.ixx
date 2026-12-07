@@ -323,6 +323,35 @@ namespace gm {
         friend bool operator==(const LayoutOption& left, const LayoutOption& right) noexcept = default;
     };
 
+}
+
+template <>
+struct std::hash<gm::LayoutOption::LineSpacing> {
+    gm::usize operator()(const gm::LayoutOption::LineSpacing& value) const noexcept {
+        return gm::hash_combine(gm::Hash{}, value.type, value.line_height, value.baseline);
+    }
+};
+
+template <>
+struct std::hash<gm::LayoutOption> {
+    gm::usize operator()(const gm::LayoutOption& value) const noexcept {
+        return gm::hash_combine(
+            gm::Hash{},
+            value.alignment,
+            value.direction,
+            value.word_wrapping,
+            value.trimming,
+            value.tab_spacing,
+            value.font_id,
+            value.max_size,
+            value.letter_spacing,
+            value.line_spacing
+        );
+    }
+};
+
+namespace gm {
+
     export struct LayoutSpecRef {
         std::wstring_view text;
         const LayoutOption& option;
@@ -331,6 +360,17 @@ namespace gm {
             return left.text == right.text && left.option == right.option;
         }
     };
+
+}
+
+template <>
+struct std::hash<gm::LayoutSpecRef> {
+    gm::usize operator()(const gm::LayoutSpecRef& value) const noexcept {
+        return gm::hash_combine(gm::Hash{}, value.text, value.option);
+    }
+};
+
+namespace gm {
 
     export struct LayoutSpec {
         std::wstring text;
@@ -469,37 +509,10 @@ namespace gm {
     };
 
     export class LayoutCache {
-        struct Hash : gm::Hash {
-            using gm::Hash::operator();
-
-            usize operator()(const LayoutOption::LineSpacing& value) const noexcept {
-                return hash_combine(Hash{}, value.type, value.line_height, value.baseline);
-            }
-
-            usize operator()(const LayoutOption& value) const noexcept {
-                return hash_combine(
-                    Hash{},
-                    value.alignment,
-                    value.direction,
-                    value.word_wrapping,
-                    value.trimming,
-                    value.tab_spacing,
-                    value.font_id,
-                    value.max_size,
-                    value.letter_spacing,
-                    value.line_spacing
-                );
-            }
-
-            usize operator()(const LayoutSpecRef& value) const noexcept {
-                return hash_combine(Hash{}, value.text, value.option);
-            }
-        };
-
         usize _cache_size{};
 
         std::list<std::pair<LayoutSpec, Layout>> _data;
-        std::unordered_map<LayoutSpecRef, decltype(_data)::iterator, Hash> _map;
+        std::unordered_map<LayoutSpecRef, decltype(_data)::iterator> _map;
 
     public:
         LayoutCache() noexcept = default;

@@ -19,20 +19,25 @@ namespace gm {
     constexpr auto RATE_LIMIT_INTERVAL{ 1s };
     constexpr usize RATE_LIMIT_COUNT{ 10 };
 
+    struct LogLocation {
+        std::string filename;
+        int line;
+
+        friend bool operator==(const LogLocation&, const LogLocation&) noexcept = default;
+    };
+
+}
+
+template <>
+struct std::hash<gm::LogLocation> {
+    gm::usize operator()(const gm::LogLocation& value) const noexcept {
+        return gm::hash_combine(gm::Hash{}, value.filename, value.line);
+    }
+};
+
+namespace gm {
+
     class RateLimitSink : public spdlog::sinks::sink {
-        struct Location {
-            std::string filename;
-            int line;
-
-            bool operator==(const Location&) const noexcept = default;
-        };
-
-        struct Hash {
-            usize operator()(const Location& location) const noexcept {
-                return hash_combine(gm::Hash{}, location.filename, location.line);
-            }
-        };
-
         struct Record {
             std::chrono::steady_clock::time_point start;
             usize count;
@@ -40,7 +45,7 @@ namespace gm {
         };
 
         std::shared_ptr<sink> _sink;
-        std::unordered_map<Location, Record, Hash> _records;
+        std::unordered_map<LogLocation, Record> _records;
 
     public:
         explicit RateLimitSink(const std::shared_ptr<sink>& sink)

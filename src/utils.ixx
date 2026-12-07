@@ -289,35 +289,40 @@ namespace gm {
         }
     };
 
-    export template <class H, class... Args>
-    usize hash_combine(H&& hash, Args&&... values) noexcept {
-        usize result{};
-        return (
-            ...,
-            (result ^= std::forward<H>(hash)(std::forward<Args>(values)) + 0x9e3779b9 + (result << 6) + (result >> 2))
-        );
-    }
-
     export struct Hash {
         template <class T>
         usize operator()(const T& value) const noexcept {
             return std::hash<T>{}(value);
         }
-
-        template <class T, int... Sizes>
-        usize operator()(const Packed<T, Sizes...>& value) const noexcept {
-            return Hash{}(value.value());
-        }
-
-        template <class T>
-        usize operator()(const Eigen::Vector2<T>& value) const noexcept {
-            return gm::hash_combine(Hash{}, value.x(), value.y());
-        }
-
-        template <class T>
-        usize operator()(const wil::com_ptr<T>& value) const noexcept {
-            return Hash{}(value.get());
-        }
     };
 
+    export template <class H, class... Args>
+    usize hash_combine(H&& hash, Args&&... values) noexcept {
+        usize result{};
+        (...,
+         (result ^= std::forward<H>(hash)(std::forward<Args>(values)) + 0x9e3779b9 + (result << 6) + (result >> 2)));
+        return result;
+    }
+
 }
+
+template <class T>
+struct std::hash<Eigen::Vector2<T>> {
+    gm::usize operator()(const Eigen::Vector2<T>& value) const noexcept {
+        return gm::hash_combine(gm::Hash{}, value.x(), value.y());
+    }
+};
+
+template <class T>
+struct std::hash<wil::com_ptr<T>> {
+    gm::usize operator()(const wil::com_ptr<T>& value) const noexcept {
+        return gm::Hash{}(value.get());
+    }
+};
+
+template <class T, int... Sizes>
+struct std::hash<gm::Packed<T, Sizes...>> {
+    gm::usize operator()(const gm::Packed<T, Sizes...>& value) const noexcept {
+        return gm::Hash{}(value.value());
+    }
+};

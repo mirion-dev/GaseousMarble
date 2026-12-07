@@ -103,6 +103,17 @@ namespace gm {
         friend bool operator==(const GlyphSpec& left, const GlyphSpec& right) noexcept = default;
     };
 
+}
+
+template <>
+struct std::hash<gm::GlyphSpec> {
+    gm::usize operator()(const gm::GlyphSpec& value) const noexcept {
+        return gm::hash_combine(gm::Hash{}, value.face, value.gid, value.size);
+    }
+};
+
+namespace gm {
+
     export struct GlyphMeta {
         wil::com_ptr<IDirect3DTexture8> texture;
         Eigen::Vector2<usize> start{ 0, 0 };
@@ -112,15 +123,9 @@ namespace gm {
     };
 
     export class GlyphAtlas {
-        struct Hash {
-            usize operator()(const GlyphSpec& value) const noexcept {
-                return hash_combine(gm::Hash{}, value.face, value.gid, value.size);
-            }
-        };
-
         AtlasOption _option{ .max_texture_num = 0 };
 
-        std::unordered_map<GlyphSpec, GlyphMeta, Hash> _data;
+        std::unordered_map<GlyphSpec, GlyphMeta> _data;
         usize _texture_num{};
         wil::com_ptr<IDirect3DTexture8> _current_texture;
         rectpack2D::empty_spaces<true> _current_bin{ {} };
