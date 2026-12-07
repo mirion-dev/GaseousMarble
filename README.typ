@@ -33,11 +33,12 @@ The example project is located at `projects/example.gm82`. You may need to place
 == Credits
 
 - #link("https://github.com/snakedeveloper/gmapi")[GMAPI] (references their reverse engineering results only)
+- #link("https://github.com/boostorg/smart_ptr")[Boost.SmartPtr]
 - #link("https://gitlab.com/libeigen/eigen")[Eigen]
 - #link("https://github.com/stephenberry/glaze")[Glaze]
 - #link("https://github.com/gabime/spdlog")[spdlog]
 - #link("https://github.com/TeamHypersomnia/rectpack2D")[rectpack2D]
-- #link("https://github.com/microsoft/wil/wiki")[WIL]
+- #link("https://github.com/microsoft/wil")[WIL]
 
 #title[Reference]
 

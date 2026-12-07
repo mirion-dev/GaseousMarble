@@ -28,11 +28,12 @@ The example project is located at `projects/example.gm82`. You may need to place
 ### Credits
 
 - [GMAPI](https://github.com/snakedeveloper/gmapi) (references their reverse engineering results only)
+- [Boost.SmartPtr](https://github.com/boostorg/smart_ptr)
 - [Eigen](https://gitlab.com/libeigen/eigen)
 - [Glaze](https://github.com/stephenberry/glaze)
 - [spdlog](https://github.com/gabime/spdlog)
 - [rectpack2D](https://github.com/TeamHypersomnia/rectpack2D)
-- [WIL](https://github.com/microsoft/wil/wiki)
+- [WIL](https://github.com/microsoft/wil)
 
 <h1>Reference</h1>
 

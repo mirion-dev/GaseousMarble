@@ -18,6 +18,7 @@ package_end()
 
 add_requires("rectpack2d")
 add_requires(
+	"vcpkg::boost-smart-ptr",
 	"vcpkg::doctest",
 	"vcpkg::eigen3",
 	"vcpkg::glaze",
@@ -58,7 +59,15 @@ do
 	set_kind("static")
 	add_files("src/*.ixx", { public = true })
 
-	add_packages("rectpack2d", "vcpkg::eigen3", "vcpkg::glaze", "vcpkg::spdlog", "vcpkg::wil", { public = true })
+	add_packages(
+		"rectpack2d",
+		"vcpkg::boost-smart-ptr",
+		"vcpkg::eigen3",
+		"vcpkg::glaze",
+		"vcpkg::spdlog",
+		"vcpkg::wil",
+		{ public = true }
+	)
 	add_syslinks("d3d8", "dwrite", "ole32", "oleaut32", { public = true })
 end
 
