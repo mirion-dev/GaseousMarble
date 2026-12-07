@@ -2,6 +2,7 @@ module;
 
 #include "log.h"
 
+#include <boost/smart_ptr/weak_ptr.hpp>
 #include <dwrite_3.h>
 #include <eigen3/Eigen/Geometry>
 #include <spdlog/spdlog.h>
@@ -263,8 +264,7 @@ namespace gm {
         f32 tab_spacing{ 48 };
 
         // [IDWriteTextLayout]
-        FontManager* font_manager{};
-        usize font_id{ static_cast<usize>(-1) };
+        boost::weak_ptr<Font> font;
         Eigen::Vector2f max_size{ 0, 0 };
         // NOT PLANNED: Decorations (`Underline`, `Strikethrough` and `DrawingEffect`),
         //              inline objects (`InlineObject`) and advanced typography properties (`Typography`)
@@ -302,10 +302,6 @@ namespace gm {
             return (max_size.array() > 0).all();
         }
 
-        Font* font() const noexcept {
-            return font_manager == nullptr ? nullptr : font_manager->get(font_id);
-        }
-
         bool is_valid() const noexcept {
             return direction[2] == 0
                    && text_direction() != DWRITE_READING_DIRECTION_TOP_TO_BOTTOM
@@ -315,12 +311,22 @@ namespace gm {
                    && alignment[2] == 0
                    && word_wrapping != DWRITE_WORD_WRAPPING_WRAP
                    && tab_spacing >= 0
-                   && font() != nullptr
+                   && !font.expired()
                    && (max_size.array() >= 0).all()
                    && line_spacing.is_valid();
         }
 
-        friend bool operator==(const LayoutOption& left, const LayoutOption& right) noexcept = default;
+        friend bool operator==(const LayoutOption& left, const LayoutOption& right) noexcept {
+            return left.direction == right.direction
+                   && left.alignment == right.alignment
+                   && left.word_wrapping == right.word_wrapping
+                   && left.trimming == right.trimming
+                   && left.tab_spacing == right.tab_spacing
+                   && left.font.owner_equals(right.font)
+                   && left.max_size == right.max_size
+                   && left.letter_spacing == right.letter_spacing
+                   && left.line_spacing == right.line_spacing;
+        }
     };
 
 }
@@ -342,7 +348,7 @@ struct std::hash<gm::LayoutOption> {
             value.word_wrapping,
             value.trimming,
             value.tab_spacing,
-            value.font_id,
+            value.font,
             value.max_size,
             value.letter_spacing,
             value.line_spacing
@@ -394,7 +400,7 @@ namespace gm {
         static Layout from(const LayoutSpecRef& spec) {
             assert(spec.option.is_valid());
 
-            const FontDesc& font_desc{ spec.option.font()->desc };
+            const FontDesc& font_desc{ spec.option.font.lock()->desc };
             wil::com_ptr<IDWriteTextFormat> format_base;
             GM_THROW_IF_FAILED(
                 env::dw().factory->CreateTextFormat(

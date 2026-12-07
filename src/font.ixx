@@ -102,34 +102,4 @@ namespace gm {
         GlyphAtlas atlas;
     };
 
-    export class FontManager {
-        static inline usize _next_id{};
-
-        std::unordered_map<usize, Font> _data;
-
-    public:
-        FontManager() noexcept = default;
-        FontManager(FontManager&&) noexcept = default;
-        FontManager& operator=(FontManager&&) noexcept = default;
-
-        template <class... Args>
-        usize insert(Args&&... args) noexcept {
-            return _data.try_emplace(_next_id++, std::forward<Args>(args)...).first->first;
-        }
-
-        bool erase(usize id) noexcept {
-            return _data.erase(id);
-        }
-
-        Font* get(usize id) noexcept {
-            auto iter{ _data.find(id) };
-            return iter == _data.end() ? nullptr : &iter->second;
-        }
-
-        const Font* get(usize id) const noexcept {
-            auto iter{ _data.find(id) };
-            return iter == _data.end() ? nullptr : &iter->second;
-        }
-    };
-
 }

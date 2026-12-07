@@ -134,7 +134,7 @@ namespace gm {
             }
 
             auto& [glyphs, text_aabb]{ _cache->get({ text, _option }) };
-            GlyphAtlas& atlas{ _option.font()->atlas };
+            GlyphAtlas& atlas{ _option.font.lock()->atlas };
             auto glyph_meta{ atlas.get(glyphs, [](const GlyphInstance& glyph) noexcept -> const GlyphSpec& {
                 return glyph;
             }) };

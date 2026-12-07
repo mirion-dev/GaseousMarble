@@ -6,6 +6,8 @@
 
 #include "log.h"
 
+#include <boost/smart_ptr/make_shared.hpp>
+#include <boost/smart_ptr/weak_ptr.hpp>
 #include <d3d8.h>
 #include <dwrite_3.h>
 #include <eigen3/Eigen/Geometry>
@@ -19,12 +21,11 @@ using namespace gm;
 
 String string_value;
 
-FontManager font_manager;
+std::unordered_map<std::string, boost::shared_ptr<Font>> font_map;
+std::unordered_map<boost::weak_ptr<Font>, std::string_view> key_map;
 LayoutCache layout_cache{ env::config().layout_cache_size };
 Draw draw{ layout_cache };
 
-std::unordered_map<std::string, usize> id_map;
-std::unordered_map<usize, std::string_view> key_map;
 std::unordered_map<std::string, DrawOption> option_map;
 
 template <std::floating_point R>
@@ -73,30 +74,26 @@ API Real gm2_hidden_new_font(Real raw_key, Real raw_name, Real raw_size, Real ra
         throw std::invalid_argument{ "Invalid font description" };
     }
 
-    Font font{ std::move(desc), env::config().atlas };
-    auto iter{ id_map.find(key) };
-    if (iter == id_map.end()) {
-        iter = id_map.try_emplace(std::move(key), font_manager.insert(std::move(font))).first;
-    } else {
-        font_manager.erase(iter->second);
+    auto font{ boost::make_shared<Font>(std::move(desc), env::config().atlas) };
+    auto [iter, inserted]{ font_map.try_emplace(std::move(key), font) };
+    key_map.try_emplace(font, iter->first);
+    if (!inserted) {
         key_map.erase(iter->second);
-        iter->second = font_manager.insert(std::move(font));
+        iter->second = std::move(font);
     }
 
-    key_map.try_emplace(iter->second, iter->first);
     return S_OK;
 }
 GM_CATCH_RETURN()
 
 API Real gm2_delete_font(StringRef raw_key) noexcept {
-    auto iter{ id_map.find(raw_key) };
-    if (iter == id_map.end()) {
+    auto iter{ font_map.find(raw_key) };
+    if (iter == font_map.end()) {
         return S_FALSE;
     }
 
-    font_manager.erase(iter->second);
     key_map.erase(iter->second);
-    id_map.erase(iter);
+    font_map.erase(iter);
     return S_OK;
 }
 
@@ -215,13 +212,12 @@ API Real gm2_set_tab_spacing(Real raw_tab_spacing) noexcept {
 }
 
 API Real gm2_set_font(StringRef raw_key) noexcept try {
-    auto iter{ id_map.find(raw_key) };
-    if (iter == id_map.end()) {
+    auto iter{ font_map.find(raw_key) };
+    if (iter == font_map.end()) {
         throw std::invalid_argument{ "Font not found" };
     }
 
-    draw.option().font_manager = &font_manager;
-    draw.option().font_id = iter->second;
+    draw.option().font = iter->second;
     return S_OK;
 }
 GM_CATCH_RETURN()
@@ -418,39 +414,39 @@ API Real gm2_get_max_height() noexcept {
 }
 
 API StringRef gm2_get_font() noexcept {
-    Font* font{ draw.option().font() };
-    string_value = font == nullptr ? String{} : String{ key_map.at(draw.option().font_id) };
+    auto iter{ key_map.find(draw.option().font) };
+    string_value = iter == key_map.end() ? String{} : String{ iter->second };
     return string_value.data();
 }
 
 API StringRef gm2_get_font_name() noexcept {
-    Font* font{ draw.option().font() };
+    auto font{ draw.option().font.lock() };
     string_value = font == nullptr ? String{} : String{ to_string(font->desc.name) };
     return string_value.data();
 }
 
 API Real gm2_get_font_weight() noexcept {
-    Font* font{ draw.option().font() };
+    auto font{ draw.option().font.lock() };
     return font == nullptr ? -1. : font->desc.properties[0] << font->desc.properties.offset(0);
 }
 
 API Real gm2_get_font_style() noexcept {
-    Font* font{ draw.option().font() };
+    auto font{ draw.option().font.lock() };
     return font == nullptr ? -1. : font->desc.properties[1] << font->desc.properties.offset(1);
 }
 
 API Real gm2_get_font_stretch() noexcept {
-    Font* font{ draw.option().font() };
+    auto font{ draw.option().font.lock() };
     return font == nullptr ? -1. : font->desc.properties[2] << font->desc.properties.offset(2);
 }
 
 API Real gm2_get_font_size() noexcept {
-    Font* font{ draw.option().font() };
+    auto font{ draw.option().font.lock() };
     return font == nullptr ? -1 : font->desc.size;
 }
 
 API StringRef gm2_get_font_locale() noexcept {
-    Font* font{ draw.option().font() };
+    auto font{ draw.option().font.lock() };
     string_value = font == nullptr ? String{} : String{ to_string(font->desc.locale) };
     return string_value.data();
 }
