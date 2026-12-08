@@ -60,7 +60,9 @@ namespace gm::hook {
         D3dReset(D3dReset&&) noexcept = delete;
 
         ~D3dReset() noexcept {
-            _bind(_original);
+            if (env::is_d3d_active()) {
+                _bind(_original);
+            }
             _singleton = nullptr;
         }
 
