@@ -126,6 +126,7 @@ namespace gm {
         AtlasOption _option{ .max_texture_num = 0 };
 
         std::unordered_map<GlyphSpec, GlyphMeta> _data;
+        std::unordered_map<env::DwFontFace*, wil::com_ptr<env::DwFontFace>> _face_map;
         usize _texture_num{};
         wil::com_ptr<IDirect3DTexture8> _current_texture;
         rectpack2D::empty_spaces<true> _current_bin{ {} };
@@ -165,7 +166,24 @@ namespace gm {
                     continue;
                 }
 
-                DWRITE_GLYPH_RUN run{ spec.face.get(), spec.size, 1, &spec.gid };
+                wil::com_ptr face{ spec.face };
+                bool is_new_face{};
+                DWRITE_FONT_SIMULATIONS simulations{ face->GetSimulations() };
+                if (simulations & DWRITE_FONT_SIMULATIONS_OBLIQUE) {
+                    simulations &= ~DWRITE_FONT_SIMULATIONS_OBLIQUE;
+
+                    auto face_iter{ _face_map.find(face.get()) };
+                    if (face_iter != _face_map.end()) {
+                        face = face_iter->second;
+                    } else {
+                        wil::com_ptr<env::DwFontResource> resource;
+                        GM_THROW_IF_FAILED(face->GetFontResource(&resource));
+                        GM_THROW_IF_FAILED(resource->CreateFontFace(simulations, nullptr, 0, &face));
+                        is_new_face = true;
+                    }
+                }
+
+                DWRITE_GLYPH_RUN run{ face.get(), spec.size, 1, &spec.gid };
                 wil::com_ptr<env::DwGlyphRunAnalysis> rasterizer;
                 GM_THROW_IF_FAILED(
                     env::dw().factory->CreateGlyphRunAnalysis(
@@ -189,65 +207,70 @@ namespace gm {
                 Eigen::Vector2<usize> size{ (end - start).cast<usize>() };
                 if ((size.array() == 0).any()) {
                     result.push_back(&_data.try_emplace(spec).first->second);
-                    continue;
-                }
-
-                if ((size.array() > _option.texture_size.array()).any()
-                    && (size.reverse().array() > _option.texture_size.array()).any()) {
-                    throw std::runtime_error{ "Glyph too large" };
-                }
-
-                std::vector<u8> alpha(size.prod());
-                GM_THROW_IF_FAILED(
-                    rasterizer->CreateAlphaTexture(DWRITE_TEXTURE_ALIASED_1x1, &aabb, alpha.data(), alpha.size())
-                );
-
-                usize texture_num{ _texture_num };
-                wil::com_ptr texture{ _current_texture };
-                rectpack2D::empty_spaces bin{ _current_bin };
-                auto insert_result{ bin.insert({ static_cast<isize>(size.x()), static_cast<isize>(size.y()) }) };
-                if (!insert_result) {
-                    if (texture_num++ >= _option.max_texture_num) {
-                        throw std::runtime_error{ "Too many textures" };
+                } else {
+                    if ((size.array() > _option.texture_size.array()).any()
+                        && (size.reverse().array() > _option.texture_size.array()).any()) {
+                        throw std::runtime_error{ "Glyph too large" };
                     }
 
+                    std::vector<u8> alpha(size.prod());
                     GM_THROW_IF_FAILED(
-                        env::d3d().device->CreateTexture(
-                            _option.texture_size.x(),
-                            _option.texture_size.y(),
-                            1,
-                            0,
-                            D3DFMT_A8,
-                            D3DPOOL_MANAGED,
-                            &texture
-                        )
+                        rasterizer->CreateAlphaTexture(DWRITE_TEXTURE_ALIASED_1x1, &aabb, alpha.data(), alpha.size())
                     );
 
-                    lock = texture;
-                    bin.reset(
-                        { static_cast<isize>(_option.texture_size.x()), static_cast<isize>(_option.texture_size.y()) }
+                    usize texture_num{ _texture_num };
+                    wil::com_ptr texture{ _current_texture };
+                    rectpack2D::empty_spaces bin{ _current_bin };
+                    auto insert_result{ bin.insert({ static_cast<isize>(size.x()), static_cast<isize>(size.y()) }) };
+                    if (!insert_result) {
+                        if (texture_num++ >= _option.max_texture_num) {
+                            throw std::runtime_error{ "Too many textures" };
+                        }
+
+                        GM_THROW_IF_FAILED(
+                            env::d3d().device->CreateTexture(
+                                _option.texture_size.x(),
+                                _option.texture_size.y(),
+                                1,
+                                0,
+                                D3DFMT_A8,
+                                D3DPOOL_MANAGED,
+                                &texture
+                            )
+                        );
+
+                        lock = texture;
+                        bin.reset(
+                            { static_cast<isize>(_option.texture_size.x()),
+                              static_cast<isize>(_option.texture_size.y()) }
+                        );
+                        insert_result = bin.insert({ static_cast<isize>(size.x()), static_cast<isize>(size.y()) });
+                    }
+
+                    if (!lock) {
+                        lock = _current_texture;
+                    }
+
+                    Eigen::Vector2<usize> pos{ static_cast<usize>(insert_result->x),
+                                               static_cast<usize>(insert_result->y) };
+                    lock.update(pos, std::mdspan{ alpha.data(), size.y(), size.x() }, insert_result->flipped);
+                    if (insert_result->flipped) {
+                        size.reverseInPlace();
+                    }
+
+                    _texture_num = texture_num;
+                    _current_texture = texture;
+                    _current_bin = std::move(bin);
+
+                    result.push_back(
+                        &_data.try_emplace(spec, _current_texture, pos, pos + size, start, insert_result->flipped)
+                             .first->second
                     );
-                    insert_result = bin.insert({ static_cast<isize>(size.x()), static_cast<isize>(size.y()) });
                 }
 
-                if (!lock) {
-                    lock = _current_texture;
+                if (is_new_face) {
+                    _face_map.try_emplace(spec.face.get(), face);
                 }
-
-                Eigen::Vector2<usize> pos{ static_cast<usize>(insert_result->x), static_cast<usize>(insert_result->y) };
-                lock.update(pos, std::mdspan{ alpha.data(), size.y(), size.x() }, insert_result->flipped);
-                if (insert_result->flipped) {
-                    size.reverseInPlace();
-                }
-
-                _texture_num = texture_num;
-                _current_texture = texture;
-                _current_bin = std::move(bin);
-
-                result.push_back(
-                    &_data.try_emplace(spec, _current_texture, pos, pos + size, start, insert_result->flipped)
-                         .first->second
-                );
             }
 
             return result;

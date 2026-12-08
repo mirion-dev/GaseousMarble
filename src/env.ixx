@@ -130,6 +130,7 @@ namespace gm::env {
         using DwFontFamily = IDWriteFontFamily2;
         using DwFont = IDWriteFont3;
         using DwFontFace = IDWriteFontFace5;
+        using DwFontResource = IDWriteFontResource;
         using DwLocalizedStrings = IDWriteLocalizedStrings;
         using DwGlyphRunAnalysis = IDWriteGlyphRunAnalysis;
         using DwTextRenderer = IDWriteTextRenderer1;
