@@ -83,7 +83,7 @@ namespace gm {
 
             if (!is_sideways) {
                 for (usize j{}; j < size.y(); ++j) {
-                    std::ranges::copy_n(&data[j, 0], size.x(), &_data[pos.y() + j, pos.x()]);
+                    std::ranges::copy_n(&data[j, 0], static_cast<isize>(size.x()), &_data[pos.y() + j, pos.x()]);
                 }
             } else {
                 for (usize j{}; j < size.y(); ++j) {

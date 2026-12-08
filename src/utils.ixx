@@ -156,7 +156,7 @@ namespace gm {
 
     export u32 with_opacity(u32 color, f32 opacity) noexcept {
         assert(0 <= opacity && opacity <= 1);
-        return color & 0x00ffffff | round<u32>((color >> 24) * opacity) << 24;
+        return color & 0x00ffffff | round<u32>(static_cast<f32>(color >> 24) * opacity) << 24;
     }
 
     export u32 lerp_color(u32 from, u32 to, f32 factor) noexcept {
@@ -166,7 +166,7 @@ namespace gm {
         for (int shift{}; shift < 32; shift += 8) {
             u8 a{ static_cast<u8>(from >> shift & 0xff) };
             u8 b{ static_cast<u8>(to >> shift & 0xff) };
-            result |= round<u32>(a + (b - a) * factor) << shift;
+            result |= round<u32>(static_cast<f32>(a) + static_cast<f32>(b - a) * factor) << shift;
         }
 
         return result;

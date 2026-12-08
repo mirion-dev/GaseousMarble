@@ -155,8 +155,8 @@ namespace gm {
             face->GetMetrics(&face_metrics);
 
             f32 size{ glyph_run->fontEmSize };
-            f32 scale{ size / face_metrics.designUnitsPerEm };
             bool is_ltr{ glyph_run->bidiLevel % 2 == 0 };
+            f32 scale{ size / static_cast<f32>(face_metrics.designUnitsPerEm) };
 
             std::vector<i32> raw_advances;
             if (!is_ltr) {
@@ -187,7 +187,7 @@ namespace gm {
                     draw_pos.x() += offset_x;
                     pos.x() += advance;
                 } else {
-                    draw_pos.x() -= offset_x + raw_advances[i] * scale;
+                    draw_pos.x() -= offset_x + static_cast<f32>(raw_advances[i]) * scale;
                     pos.x() -= advance;
                 }
 

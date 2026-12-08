@@ -230,7 +230,7 @@ namespace gm {
             }
         }
 
-        Eigen::AlignedBox2f text_aabb(std::wstring_view text) {
+        Eigen::AlignedBox2f text_aabb(std::wstring_view text) const {
             assert(*this);
 
             if (!_option.is_valid()) {
