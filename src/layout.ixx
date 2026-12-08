@@ -261,7 +261,7 @@ namespace gm {
         DWRITE_WORD_WRAPPING word_wrapping{ DWRITE_WORD_WRAPPING_WHOLE_WORD };
         // NOT PLANNED: Delimiters (`trimmingOptions.{delimiter,delimiterCount}`) and inline objects (`trimmingSign`)
         DWRITE_TRIMMING_GRANULARITY trimming{};
-        f32 tab_spacing{ 48 };
+        f32 tab_spacing{};
 
         // [IDWriteTextLayout]
         boost::weak_ptr<Font> font;
@@ -439,10 +439,15 @@ namespace gm {
             GM_THROW_IF_FAILED(layout->SetTextAlignment(spec.option.text_alignment()));
             GM_THROW_IF_FAILED(layout->SetParagraphAlignment(spec.option.par_alignment()));
             GM_THROW_IF_FAILED(layout->SetWordWrapping(spec.option.word_wrapping));
-            GM_THROW_IF_FAILED(layout->SetIncrementalTabStop(spec.option.tab_spacing));
 
             DWRITE_TRIMMING trimming{ spec.option.trimming };
             GM_THROW_IF_FAILED(layout->SetTrimming(&trimming, nullptr));
+
+            f32 tab_spacing{ spec.option.tab_spacing };
+            if (tab_spacing == 0) {
+                tab_spacing = font_desc.size * 4;
+            }
+            GM_THROW_IF_FAILED(layout->SetIncrementalTabStop(tab_spacing));
 
             // [IDWriteTextLayout]
             Eigen::Vector2f max_size{

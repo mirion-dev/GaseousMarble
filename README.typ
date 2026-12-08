@@ -214,7 +214,7 @@ Set or get the text alignment and the paragraph alignment.
 
 Set or get the maximum size of the text.
 
-/ Note: If the maximum size is 0, the text model is a point model; otherwise, it is a box model.
+/ Note: If `max_width` or `max_height` is 0, the text model is a point model; otherwise, it is a box model.
 
 #table(
     columns: 2,
@@ -275,6 +275,8 @@ Set or get the line spacing of the text.
 ]
 
 Set or get the tab spacing of the text.
+
+/ Parameters: If `tab_spacing` is 0, `font_size * 4` applies.
 
 = #[
     `gm2_set_letter_spacing(letter_spacing)`\
