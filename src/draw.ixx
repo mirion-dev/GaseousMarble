@@ -153,7 +153,9 @@ namespace gm {
             }
             transform.pretranslate(pos - Eigen::Vector2f::Constant(.5f));
 
-            static constexpr std::array UV_CORNERS{ std::array{ 0, 1, 2, 3 }, std::array{ 1, 3, 0, 2 } };
+            static constexpr std::array UV_ORIENTATION_MAP{
+                std::array{ 0, 1, 2, 3 }, std::array{ 2, 0, 3, 1 }, std::array{ 3, 2, 1, 0 }, std::array{ 1, 3, 0, 2 }
+            };
 
             Eigen::Vector2f texture_size{ atlas.option().texture_size.cast<f32>() };
             std::unordered_map<wil::com_ptr<IDirect3DTexture8>, std::vector<Vertex>> batches;
@@ -173,6 +175,9 @@ namespace gm {
                     continue;
                 }
 
+                auto& uv_map{
+                    UV_ORIENTATION_MAP[(0 - meta->orientation + UV_ORIENTATION_MAP.size()) % UV_ORIENTATION_MAP.size()]
+                };
                 Eigen::AlignedBox2f uv_aabb{ meta->start.cast<f32>().cwiseQuotient(texture_size),
                                              meta->end.cast<f32>().cwiseQuotient(texture_size) };
                 Eigen::AlignedBox2f norm_aabb{
@@ -182,9 +187,7 @@ namespace gm {
                 std::array<Vertex, 4> vertices;
                 for (usize i{}; i < vertices.size(); ++i) {
                     Eigen::Vector2f corner{ transform * aabb.corner(static_cast<Eigen::AlignedBox2f::CornerType>(i)) };
-                    Eigen::Vector2f uv{
-                        uv_aabb.corner(static_cast<Eigen::AlignedBox2f::CornerType>(UV_CORNERS[meta->orientation][i]))
-                    };
+                    Eigen::Vector2f uv{ uv_aabb.corner(static_cast<Eigen::AlignedBox2f::CornerType>(uv_map[i])) };
                     Eigen::Vector2f factor{ norm_aabb.corner(static_cast<Eigen::AlignedBox2f::CornerType>(i)) };
                     u32 color{ with_opacity(
                         bilerp_color(
