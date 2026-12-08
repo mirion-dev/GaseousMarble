@@ -22,7 +22,7 @@ import gm.font;
 namespace gm {
 
     export struct GlyphInstance : GlyphSpec {
-        enum class FakeOblique {
+        enum class FauxOblique {
             none,
             horizontal,
             vertical
@@ -30,7 +30,7 @@ namespace gm {
 
         Eigen::Vector2f pos;
         DWRITE_GLYPH_ORIENTATION_ANGLE orientation;
-        FakeOblique fake_oblique;
+        FauxOblique faux_oblique;
     };
 
     class LayoutCollector : public winrt::implements<LayoutCollector, env::DwTextRenderer> {
