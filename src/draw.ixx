@@ -179,7 +179,8 @@ namespace gm {
                     size.reverseInPlace();
                 }
 
-                Eigen::AlignedBox2f aabb{ start, start + size.cast<f32>() };
+                Eigen::AlignedBox2f aabb{ start - Eigen::Vector2f::Constant(.5f),
+                                          start + size.cast<f32>() + Eigen::Vector2f::Constant(.5f) };
                 Eigen::Affine2f transform{ user_transform * Eigen::Translation2f{ glyph.pos }
                                            * _faux_italic_transforms[std::to_underlying(glyph.faux_italic)] };
                 if (!view.intersects(aabb.transformed(transform))) {
@@ -189,8 +190,10 @@ namespace gm {
                 auto& uv_map{
                     UV_ORIENTATION_MAP[(0 - meta->orientation + UV_ORIENTATION_MAP.size()) % UV_ORIENTATION_MAP.size()]
                 };
-                Eigen::AlignedBox2f uv_aabb{ meta->start.cast<f32>().cwiseQuotient(texture_size),
-                                             meta->end.cast<f32>().cwiseQuotient(texture_size) };
+                Eigen::AlignedBox2f uv_aabb{
+                    (meta->start.cast<f32>() - Eigen::Vector2f::Constant(.5f)).cwiseQuotient(texture_size),
+                    (meta->end.cast<f32>() + Eigen::Vector2f::Constant(.5f)).cwiseQuotient(texture_size)
+                };
                 Eigen::AlignedBox2f norm_aabb{
                     (aabb.min() + glyph.pos - text_aabb.min()).cwiseQuotient(text_aabb.sizes()).cwiseMax(0).cwiseMin(1),
                     (aabb.max() + glyph.pos - text_aabb.min()).cwiseQuotient(text_aabb.sizes()).cwiseMax(0).cwiseMin(1)
