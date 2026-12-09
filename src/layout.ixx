@@ -22,7 +22,7 @@ import gm.font;
 namespace gm {
 
     export struct GlyphInstance : GlyphSpec {
-        enum class FauxOblique {
+        enum class FauxItalic {
             none,
             horizontal,
             vertical
@@ -30,7 +30,7 @@ namespace gm {
 
         Eigen::Vector2f pos;
         DWRITE_GLYPH_ORIENTATION_ANGLE orientation;
-        FauxOblique faux_oblique;
+        FauxItalic faux_italic;
     };
 
     class LayoutCollector : public winrt::implements<LayoutCollector, env::DwTextRenderer> {
@@ -131,7 +131,7 @@ namespace gm {
             );
         }
 
-        // NOT PLANNED: Arguments used for vertical writing (`orientation_angle` and `glyph_run.isSideways`)
+        // NOT PLANNED: Arguments used for vertical writing (`orientation_angle`)
         STDMETHODIMP DrawGlyphRun(
             void* client_drawing_context,
             FLOAT baseline_origin_x,
@@ -157,6 +157,11 @@ namespace gm {
             f32 size{ glyph_run->fontEmSize };
             bool is_ltr{ glyph_run->bidiLevel % 2 == 0 };
             f32 scale{ size / static_cast<f32>(face_metrics.designUnitsPerEm) };
+            GlyphInstance::FauxItalic faux_italic{};
+            if (face->GetSimulations() & DWRITE_FONT_SIMULATIONS_OBLIQUE) {
+                faux_italic = !glyph_run->isSideways ? GlyphInstance::FauxItalic::horizontal
+                                                     : GlyphInstance::FauxItalic::vertical;
+            }
 
             std::vector<i32> raw_advances;
             if (!is_ltr) {
@@ -191,7 +196,7 @@ namespace gm {
                     pos.x() -= advance;
                 }
 
-                context.glyphs.emplace_back(spec, draw_pos);
+                context.glyphs.emplace_back(spec, draw_pos, DWRITE_GLYPH_ORIENTATION_ANGLE_0_DEGREES, faux_italic);
             }
 
             return S_OK;

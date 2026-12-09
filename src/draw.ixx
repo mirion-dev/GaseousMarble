@@ -51,7 +51,16 @@ namespace gm {
             f32 v;
         };
 
+        static inline auto _faux_italic_transforms{ [] noexcept {
+            std::array<Eigen::Affine2f, 3> result;
+            result.fill(Eigen::Affine2f::Identity());
+            result[1].shear(0, -std::tan(env::config().faux_italic_angle.x()));
+            result[2].shear(std::tan(env::config().faux_italic_angle.y()), 0);
+            return result;
+        }() };
+
         DrawOption _option;
+
         StateBlock _state_block;
         LayoutCache* _cache{};
 
@@ -147,11 +156,11 @@ namespace gm {
             Eigen::Vector2f view_size{ static_cast<f32>(d3d_view.Width), static_cast<f32>(d3d_view.Height) };
             Eigen::AlignedBox2f view{ view_start, view_start + view_size };
 
-            Eigen::Affine2f transform{ _option.transform };
+            Eigen::Affine2f user_transform{ _option.transform };
             if (_option.is_box_model()) {
-                transform.translate(-_option.max_size.cwiseProduct(_option.origin));
+                user_transform.translate(-_option.max_size.cwiseProduct(_option.origin));
             }
-            transform.pretranslate(pos - Eigen::Vector2f::Constant(.5f));
+            user_transform.pretranslate(pos - Eigen::Vector2f::Constant(.5f));
 
             static constexpr std::array UV_ORIENTATION_MAP{
                 std::array{ 0, 1, 2, 3 }, std::array{ 2, 0, 3, 1 }, std::array{ 3, 2, 1, 0 }, std::array{ 1, 3, 0, 2 }
@@ -164,13 +173,15 @@ namespace gm {
                     continue;
                 }
 
-                Eigen::Vector2f start{ glyph.pos + meta->offset.cast<f32>() };
+                Eigen::Vector2f start{ meta->offset.cast<f32>() };
                 Eigen::Vector2<usize> size{ meta->end - meta->start };
                 if (meta->orientation) {
                     size.reverseInPlace();
                 }
 
                 Eigen::AlignedBox2f aabb{ start, start + size.cast<f32>() };
+                Eigen::Affine2f transform{ user_transform * Eigen::Translation2f{ glyph.pos }
+                                           * _faux_italic_transforms[std::to_underlying(glyph.faux_italic)] };
                 if (!view.intersects(aabb.transformed(transform))) {
                     continue;
                 }
@@ -181,8 +192,8 @@ namespace gm {
                 Eigen::AlignedBox2f uv_aabb{ meta->start.cast<f32>().cwiseQuotient(texture_size),
                                              meta->end.cast<f32>().cwiseQuotient(texture_size) };
                 Eigen::AlignedBox2f norm_aabb{
-                    (aabb.min() - text_aabb.min()).cwiseQuotient(text_aabb.sizes()).cwiseMax(0).cwiseMin(1),
-                    (aabb.max() - text_aabb.min()).cwiseQuotient(text_aabb.sizes()).cwiseMax(0).cwiseMin(1)
+                    (aabb.min() + glyph.pos - text_aabb.min()).cwiseQuotient(text_aabb.sizes()).cwiseMax(0).cwiseMin(1),
+                    (aabb.max() + glyph.pos - text_aabb.min()).cwiseQuotient(text_aabb.sizes()).cwiseMax(0).cwiseMin(1)
                 };
                 std::array<Vertex, 4> vertices;
                 for (usize i{}; i < vertices.size(); ++i) {

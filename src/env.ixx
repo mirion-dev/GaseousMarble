@@ -47,9 +47,12 @@ namespace gm::env {
     export struct Config {
         AtlasOption atlas;
         usize layout_cache_size{ 1024 };
+        Eigen::Vector2f faux_italic_angle{ .3275985f, .3275985f }; // From DirectWrite
 
         bool is_valid() const noexcept {
-            return atlas.is_valid() && layout_cache_size > 0;
+            return atlas.is_valid()
+                   && layout_cache_size > 0
+                   && (faux_italic_angle.array().abs() < std::numbers::pi_v<f32> / 2).all();
         }
     };
 

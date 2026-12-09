@@ -58,6 +58,7 @@ The example project is located at `projects/example.gm82`. You may need to place
     `atlas.texture_size`, `[1024, 1024]`, [Texture size of glyph atlases],
     `atlas.max_texture_num`, `16`, [Maximum number of textures for each glyph atlas],
     `layout_cache_size`, `1024`, [Maximum number of cached layouts],
+    `faux_italic_angle`, `[.3275985, .3275985]`, [Faux italic angles in *radians*],
 )
 
 = `gm2_new_font(key, name, size, properties = 0, locale = "")`
