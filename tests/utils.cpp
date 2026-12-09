@@ -12,12 +12,6 @@ R static_cast_check(T num) noexcept {
     return gm::saturating_cast<R>(num) == static_cast<R>(num);
 }
 
-template <std::floating_point T>
-bool is_equal(T num1, T num2) noexcept {
-    return std::abs(num1 - num2)
-           < std::numeric_limits<T>::epsilon() * 8 * std::max({ std::abs(num1), std::abs(num2), T{ 1 } });
-}
-
 template <class T, int... Sizes>
 concept packable = requires { typename Packed<T, Sizes...>; };
 
@@ -108,18 +102,6 @@ TEST_SUITE("gm2") {
             CHECK(saturating_cast<i32>(std::numeric_limits<f32>::quiet_NaN()) == 0);
             CHECK(saturating_cast<i32>(std::numeric_limits<f32>::infinity()) == i32_max);
             CHECK(saturating_cast<i32>(-std::numeric_limits<f32>::infinity()) == i32_min);
-        }
-
-        SUBCASE("deg_to_rad") {
-            CHECK(is_equal(deg_to_rad(0.), 0.));
-            CHECK(is_equal(deg_to_rad(180.), std::numbers::pi));
-            CHECK(is_equal(deg_to_rad(-180.), -std::numbers::pi));
-        }
-
-        SUBCASE("rad_to_deg") {
-            CHECK(is_equal(rad_to_deg(0.), 0.));
-            CHECK(is_equal(rad_to_deg(std::numbers::pi), 180.));
-            CHECK(is_equal(rad_to_deg(-std::numbers::pi), -180.));
         }
 
         SUBCASE("make_rgb") {

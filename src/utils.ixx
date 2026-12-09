@@ -11,14 +11,30 @@ import gm.types;
 
 namespace gm {
 
-    export template <std::floating_point T>
-    T deg_to_rad(T deg) noexcept {
-        return deg * (std::numbers::pi_v<T> / 180);
+    template <class T>
+        requires std::is_arithmetic_v<T>
+    constexpr T pow(T x, unsigned n) noexcept {
+        T result{ 1 };
+        while (n != 0) {
+            if (n % 2 == 1) {
+                result *= x;
+            }
+            x *= x;
+            n >>= 1;
+        }
+        return result;
     }
 
-    export template <std::floating_point T>
-    T rad_to_deg(T rad) noexcept {
-        return rad * (180 / std::numbers::pi_v<T>);
+    template <std::floating_point T>
+    T mod(T a, T b) noexcept {
+        T m{ std::fmod(a, b) };
+        return m < 0 ? m + b : m;
+    }
+
+    template <std::unsigned_integral R, std::floating_point T>
+    R round_pos(T value) noexcept {
+        assert(value >= 0);
+        return static_cast<R>(value + T{ .5 });
     }
 
     struct Bound {
@@ -48,20 +64,6 @@ namespace gm {
         return std::unsigned_integral<T> ? Bound{ 0, 0 }
                : std::signed_integral<T> ? Bound{ D, D + 1 }
                                          : Bound{ E - D, E };
-    }
-
-    template <class T>
-        requires std::is_arithmetic_v<T>
-    constexpr T pow(T x, unsigned n) noexcept {
-        T result{ 1 };
-        while (n != 0) {
-            if (n % 2 == 1) {
-                result *= x;
-            }
-            x *= x;
-            n >>= 1;
-        }
-        return result;
     }
 
     export template <class R, class T>
@@ -115,22 +117,17 @@ namespace gm {
         return gm::saturating_cast(num, std::numeric_limits<R>::lowest(), std::numeric_limits<R>::max());
     }
 
-    template <std::unsigned_integral R, std::floating_point T>
-    R round(T value) noexcept {
-        return static_cast<R>(value + T{ .5 });
-    }
-
     export u32 make_rgb(u8 red, u8 green, u8 blue, f32 alpha = 1) noexcept {
         assert(0 <= alpha && alpha <= 1);
-        return round<u32>(alpha * 255) << 24 | static_cast<u32>(red) << 16 | static_cast<u32>(green) << 8 | blue;
+        return round_pos<u32>(alpha * 255) << 24 | static_cast<u32>(red) << 16 | static_cast<u32>(green) << 8 | blue;
     }
 
     export u32 make_hsv(f32 hue, f32 saturation, f32 value, f32 alpha = 1) noexcept {
         assert(0 <= saturation && saturation <= 1 && 0 <= value && value <= 1 && 0 <= alpha && alpha <= 1);
 
-        f32 h{ std::fmod(hue + 360, 360.f) / 60 };
+        f32 h{ mod(hue, 360.f) / 60 };
         f32 c{ value * saturation };
-        f32 x{ c * (1 - std::abs(std::fmod(h, 2.f) - 1)) };
+        f32 x{ c * (1 - std::abs(mod(h, 2.f) - 1)) };
         f32 m{ value - c };
         f32 r, g, b;
         if (h < 1) {
@@ -147,7 +144,9 @@ namespace gm {
             std::tie(r, g, b) = std::tuple{ c, 0, x };
         }
 
-        return make_rgb(round<u8>((r + m) * 255), round<u8>((g + m) * 255), round<u8>((b + m) * 255), alpha);
+        return make_rgb(
+            round_pos<u8>((r + m) * 255), round_pos<u8>((g + m) * 255), round_pos<u8>((b + m) * 255), alpha
+        );
     }
 
     export u32 swap_red_blue(u32 color) noexcept {
@@ -156,7 +155,7 @@ namespace gm {
 
     export u32 with_opacity(u32 color, f32 opacity) noexcept {
         assert(0 <= opacity && opacity <= 1);
-        return color & 0x00ffffff | round<u32>(static_cast<f32>(color >> 24) * opacity) << 24;
+        return color & 0x00ffffff | round_pos<u32>(static_cast<f32>(color >> 24) * opacity) << 24;
     }
 
     export u32 lerp_color(u32 from, u32 to, f32 factor) noexcept {
@@ -166,7 +165,7 @@ namespace gm {
         for (int shift{}; shift < 32; shift += 8) {
             u8 a{ static_cast<u8>(from >> shift & 0xff) };
             u8 b{ static_cast<u8>(to >> shift & 0xff) };
-            result |= round<u32>(static_cast<f32>(a) + static_cast<f32>(b - a) * factor) << shift;
+            result |= round_pos<u32>(static_cast<f32>(a) + static_cast<f32>(b - a) * factor) << shift;
         }
 
         return result;
