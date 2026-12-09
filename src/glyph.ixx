@@ -64,33 +64,17 @@ namespace gm {
             std::ranges::swap(left._data, right._data);
         }
 
-        void update(
-            Eigen::Vector2<usize> pos, const std::mdspan<u8, std::dextents<usize, 2>>& data, bool is_sideways = false
-        ) const {
+        void update(Eigen::Vector2<usize> pos, const std::mdspan<const u8, std::dextents<usize, 2>>& data) const {
             assert(*this);
 
-            Eigen::Vector2<usize> size{ data.extents().extent(1), data.extents().extent(0) };
-            if (is_sideways) {
-                size.reverseInPlace();
-            }
-
-            Eigen::Vector2<usize> end{ pos + size };
             RECT rect{ static_cast<isize>(pos.x()),
                        static_cast<isize>(pos.y()),
-                       static_cast<isize>(end.x()),
-                       static_cast<isize>(end.y()) };
+                       static_cast<isize>(pos.x() + data.extent(1)),
+                       static_cast<isize>(pos.y() + data.extent(0)) };
             GM_THROW_IF_FAILED(_texture->AddDirtyRect(&rect));
 
-            if (!is_sideways) {
-                for (usize j{}; j < size.y(); ++j) {
-                    std::ranges::copy_n(&data[j, 0], static_cast<isize>(size.x()), &_data[pos.y() + j, pos.x()]);
-                }
-            } else {
-                for (usize j{}; j < size.y(); ++j) {
-                    for (usize i{}; i < size.x(); ++i) {
-                        _data[pos.y() + j, pos.x() + i] = data[size.x() - 1 - i, j];
-                    }
-                }
+            for (usize j{}; j < data.extent(0); ++j) {
+                std::ranges::copy_n(&data[j, 0], static_cast<isize>(data.extent(1)), &_data[pos.y() + j, pos.x()]);
             }
         }
     };
@@ -208,20 +192,16 @@ namespace gm {
                 if ((size.array() == 0).any()) {
                     result.push_back(&_data.try_emplace(spec).first->second);
                 } else {
-                    if ((size.array() > _option.texture_size.array()).any()
-                        && (size.reverse().array() > _option.texture_size.array()).any()) {
+                    if ((size.array() + 2 > _option.texture_size.array()).any()
+                        && (size.reverse().array() + 2 > _option.texture_size.array()).any()) {
                         throw std::runtime_error{ "Glyph too large" };
                     }
-
-                    std::vector<u8> alpha(size.prod());
-                    GM_THROW_IF_FAILED(
-                        rasterizer->CreateAlphaTexture(DWRITE_TEXTURE_ALIASED_1x1, &aabb, alpha.data(), alpha.size())
-                    );
 
                     usize texture_num{ _texture_num };
                     wil::com_ptr texture{ _current_texture };
                     rectpack2D::empty_spaces bin{ _current_bin };
-                    auto insert_result{ bin.insert({ static_cast<isize>(size.x()), static_cast<isize>(size.y()) }) };
+                    rectpack2D::rect_wh box{ static_cast<isize>(size.x()) + 1, static_cast<isize>(size.y()) + 1 };
+                    auto insert_result{ bin.insert(box) };
                     if (!insert_result) {
                         if (texture_num++ >= _option.max_texture_num) {
                             throw std::runtime_error{ "Too many textures" };
@@ -241,22 +221,45 @@ namespace gm {
 
                         lock = texture;
                         bin.reset(
-                            { static_cast<isize>(_option.texture_size.x()),
-                              static_cast<isize>(_option.texture_size.y()) }
+                            { static_cast<isize>(_option.texture_size.x()) - 1,
+                              static_cast<isize>(_option.texture_size.y()) - 1 }
                         );
-                        insert_result = bin.insert({ static_cast<isize>(size.x()), static_cast<isize>(size.y()) });
+                        insert_result = bin.insert(box);
+                    }
+
+                    std::vector<u8> alpha(size.prod());
+                    GM_THROW_IF_FAILED(
+                        rasterizer->CreateAlphaTexture(DWRITE_TEXTURE_ALIASED_1x1, &aabb, alpha.data(), alpha.size())
+                    );
+                    std::mdspan alpha_view{ alpha.data(), size.y(), size.x() };
+
+                    if (insert_result->flipped) {
+                        size.reverseInPlace();
+                    }
+
+                    std::vector<u8> padded((size.x() + 2) * (size.y() + 2));
+                    std::mdspan padded_view{ padded.data(), size.y() + 2, size.x() + 2 };
+                    if (!insert_result->flipped) {
+                        for (usize j{}; j < size.y(); ++j) {
+                            std::ranges::copy_n(
+                                &alpha_view[j, 0], static_cast<isize>(size.x()), &padded_view[j + 1, 1]
+                            );
+                        }
+                    } else {
+                        for (usize j{}; j < size.y(); ++j) {
+                            for (usize i{}; i < size.x(); ++i) {
+                                padded_view[j + 1, i + 1] = alpha_view[size.x() - 1 - i, j];
+                            }
+                        }
                     }
 
                     if (!lock) {
                         lock = _current_texture;
                     }
 
-                    Eigen::Vector2<usize> pos{ static_cast<usize>(insert_result->x),
-                                               static_cast<usize>(insert_result->y) };
-                    lock.update(pos, std::mdspan{ alpha.data(), size.y(), size.x() }, insert_result->flipped);
-                    if (insert_result->flipped) {
-                        size.reverseInPlace();
-                    }
+                    Eigen::Vector2<usize> pos{ static_cast<usize>(insert_result->x) + 1,
+                                               static_cast<usize>(insert_result->y) + 1 };
+                    lock.update({ pos.x() - 1, pos.y() - 1 }, padded_view);
 
                     _texture_num = texture_num;
                     _current_texture = texture;
