@@ -107,6 +107,8 @@ namespace gm {
     };
 
     export class GlyphAtlas {
+        static constexpr usize PADDING{ 1 };
+
         AtlasOption _option{ .max_texture_num = 0 };
 
         std::unordered_map<GlyphSpec, GlyphMeta> _data;
@@ -192,15 +194,17 @@ namespace gm {
                 if ((size.array() == 0).any()) {
                     result.push_back(&_data.try_emplace(spec).first->second);
                 } else {
-                    if ((size.array() + 2 > _option.texture_size.array()).any()
-                        && (size.reverse().array() + 2 > _option.texture_size.array()).any()) {
+                    Eigen::Vector2<usize> padded_size{ size + Eigen::Vector2<usize>::Constant(PADDING * 2) };
+                    if ((padded_size.array() > _option.texture_size.array()).any()
+                        && (padded_size.reverse().array() > _option.texture_size.array()).any()) {
                         throw std::runtime_error{ "Glyph too large" };
                     }
 
                     usize texture_num{ _texture_num };
                     wil::com_ptr texture{ _current_texture };
                     rectpack2D::empty_spaces bin{ _current_bin };
-                    rectpack2D::rect_wh box{ static_cast<isize>(size.x()) + 1, static_cast<isize>(size.y()) + 1 };
+                    rectpack2D::rect_wh box{ static_cast<isize>(size.x() + PADDING),
+                                             static_cast<isize>(size.y() + PADDING) };
                     auto insert_result{ bin.insert(box) };
                     if (!insert_result) {
                         if (texture_num++ >= _option.max_texture_num) {
@@ -221,8 +225,8 @@ namespace gm {
 
                         lock = texture;
                         bin.reset(
-                            { static_cast<isize>(_option.texture_size.x()) - 1,
-                              static_cast<isize>(_option.texture_size.y()) - 1 }
+                            { static_cast<isize>(_option.texture_size.x() - PADDING),
+                              static_cast<isize>(_option.texture_size.y() - PADDING) }
                         );
                         insert_result = bin.insert(box);
                     }
@@ -235,20 +239,21 @@ namespace gm {
 
                     if (insert_result->flipped) {
                         size.reverseInPlace();
+                        padded_size.reverseInPlace();
                     }
 
-                    std::vector<u8> padded((size.x() + 2) * (size.y() + 2));
-                    std::mdspan padded_view{ padded.data(), size.y() + 2, size.x() + 2 };
+                    std::vector<u8> padded(padded_size.prod());
+                    std::mdspan padded_view{ padded.data(), padded_size.y(), padded_size.x() };
                     if (!insert_result->flipped) {
                         for (usize j{}; j < size.y(); ++j) {
                             std::ranges::copy_n(
-                                &alpha_view[j, 0], static_cast<isize>(size.x()), &padded_view[j + 1, 1]
+                                &alpha_view[j, 0], static_cast<isize>(size.x()), &padded_view[j + PADDING, PADDING]
                             );
                         }
                     } else {
                         for (usize j{}; j < size.y(); ++j) {
                             for (usize i{}; i < size.x(); ++i) {
-                                padded_view[j + 1, i + 1] = alpha_view[size.x() - 1 - i, j];
+                                padded_view[j + PADDING, i + PADDING] = alpha_view[size.x() - 1 - i, j];
                             }
                         }
                     }
@@ -257,9 +262,9 @@ namespace gm {
                         lock = _current_texture;
                     }
 
-                    Eigen::Vector2<usize> pos{ static_cast<usize>(insert_result->x) + 1,
-                                               static_cast<usize>(insert_result->y) + 1 };
-                    lock.update({ pos.x() - 1, pos.y() - 1 }, padded_view);
+                    Eigen::Vector2<usize> pos{ static_cast<usize>(insert_result->x) + PADDING,
+                                               static_cast<usize>(insert_result->y) + PADDING };
+                    lock.update(pos - Eigen::Vector2<usize>::Constant(PADDING), padded_view);
 
                     _texture_num = texture_num;
                     _current_texture = texture;
