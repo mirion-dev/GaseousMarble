@@ -39,12 +39,15 @@ The example project is located at `projects/example.gm82`. You may need to place
 
 <h2><code>gm2.toml</code></h2>
 
-| **Option** | **Default Value** | **Description** |
-| --- | --- | --- |
-| `atlas.texture_size` | `[1024, 1024]` | Texture size of glyph atlases |
-| `atlas.max_texture_num` | `16` | Maximum number of textures for each glyph atlas |
-| `layout_cache_size` | `1024` | Maximum number of cached layouts |
-| `faux_italic_angle` | `[.2094395, .2094395]` | Faux italic angles in **radians** |
+```toml
+texture_filter = "point"                    # "point" | "linear": Texture filtering mode
+layout_cache_size = 1024                    # Integer: Maximum number of cached layouts
+faux_italic_angle = [0.2094395, 0.2094395]  # Float[2]: Faux italic angles in *radians*
+
+[atlas]
+texture_size = [1024, 1024]  # Integer[2]: Texture size of glyph atlases
+max_texture_num = 16         # Integer: Maximum number of textures for each glyph atlas
+```
 
 <h2><code>gm2_new_font(key, name, size, properties = 0, locale = "")</code></h2>
 

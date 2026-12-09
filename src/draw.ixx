@@ -98,8 +98,8 @@ namespace gm {
             GM_THROW_IF_FAILED(device->SetRenderState(D3DRS_WRAP0, 0));
             GM_THROW_IF_FAILED(device->SetTextureStageState(0, D3DTSS_ADDRESSU, D3DTADDRESS_CLAMP));
             GM_THROW_IF_FAILED(device->SetTextureStageState(0, D3DTSS_ADDRESSV, D3DTADDRESS_CLAMP));
-            GM_THROW_IF_FAILED(device->SetTextureStageState(0, D3DTSS_MAGFILTER, D3DTEXF_POINT));
-            GM_THROW_IF_FAILED(device->SetTextureStageState(0, D3DTSS_MINFILTER, D3DTEXF_POINT));
+            GM_THROW_IF_FAILED(device->SetTextureStageState(0, D3DTSS_MAGFILTER, env::config().texture_filter));
+            GM_THROW_IF_FAILED(device->SetTextureStageState(0, D3DTSS_MINFILTER, env::config().texture_filter));
             GM_THROW_IF_FAILED(device->SetTextureStageState(0, D3DTSS_MIPFILTER, D3DTEXF_NONE));
 
             GM_THROW_IF_FAILED(device->SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_DIFFUSE));

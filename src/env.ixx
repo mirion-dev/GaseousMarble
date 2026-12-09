@@ -19,6 +19,11 @@ import gm.log;
 import gm.types;
 import gm.utils;
 
+template <>
+struct glz::meta<D3DTEXTUREFILTERTYPE> {
+    static constexpr auto value{ enumerate("point", D3DTEXF_POINT, "linear", D3DTEXF_LINEAR) };
+};
+
 template <class T>
 struct glz::meta<Eigen::Vector2<T>> {
     static constexpr auto value{ custom<
@@ -45,6 +50,7 @@ namespace gm::env {
     constexpr auto CONFIG_PATH{ "gm2.toml" };
 
     export struct Config {
+        D3DTEXTUREFILTERTYPE texture_filter{ D3DTEXF_POINT };
         AtlasOption atlas;
         usize layout_cache_size{ 1024 };
         Eigen::Vector2f faux_italic_angle{ .2094395f, .2094395f };
