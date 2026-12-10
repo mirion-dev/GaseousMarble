@@ -11,6 +11,17 @@ import gm.types;
 
 namespace gm {
 
+    export template <std::unsigned_integral R, std::floating_point T>
+    R fast_round(T x) noexcept {
+        assert(x >= 0);
+        return static_cast<R>(x + T{ .5 });
+    }
+
+    export template <std::unsigned_integral T, std::floating_point U>
+    T fast_lerp(T a, T b, U k) noexcept {
+        return gm::fast_round<T>(static_cast<U>(a) + (static_cast<U>(b) - static_cast<U>(a)) * k);
+    }
+
     template <class T>
         requires std::is_arithmetic_v<T>
     constexpr T pow(T x, unsigned n) noexcept {
@@ -29,12 +40,6 @@ namespace gm {
     T mod(T a, T b) noexcept {
         T m{ std::fmod(a, b) };
         return m < 0 ? m + b : m;
-    }
-
-    template <std::unsigned_integral R, std::floating_point T>
-    R round_pos(T value) noexcept {
-        assert(value >= 0);
-        return static_cast<R>(value + T{ .5 });
     }
 
     struct Bound {
@@ -119,7 +124,7 @@ namespace gm {
 
     export u32 make_rgb(u8 red, u8 green, u8 blue, f32 alpha = 1) noexcept {
         assert(0 <= alpha && alpha <= 1);
-        return round_pos<u32>(alpha * 255) << 24 | static_cast<u32>(red) << 16 | static_cast<u32>(green) << 8 | blue;
+        return fast_round<u32>(alpha * 255) << 24 | static_cast<u32>(red) << 16 | static_cast<u32>(green) << 8 | blue;
     }
 
     export u32 make_hsv(f32 hue, f32 saturation, f32 value, f32 alpha = 1) noexcept {
@@ -145,7 +150,7 @@ namespace gm {
         }
 
         return make_rgb(
-            round_pos<u8>((r + m) * 255), round_pos<u8>((g + m) * 255), round_pos<u8>((b + m) * 255), alpha
+            fast_round<u8>((r + m) * 255), fast_round<u8>((g + m) * 255), fast_round<u8>((b + m) * 255), alpha
         );
     }
 
@@ -155,20 +160,14 @@ namespace gm {
 
     export u32 with_opacity(u32 color, f32 opacity) noexcept {
         assert(0 <= opacity && opacity <= 1);
-        return color & 0x00ffffff | round_pos<u32>(static_cast<f32>(color >> 24) * opacity) << 24;
+        return color & 0x00ffffff | fast_round<u32>(static_cast<f32>(color >> 24) * opacity) << 24;
     }
 
     export u32 lerp_color(u32 from, u32 to, f32 factor) noexcept {
         assert(0 <= factor && factor <= 1);
-
-        u32 result{};
-        for (int shift{}; shift < 32; shift += 8) {
-            u8 a{ static_cast<u8>(from >> shift & 0xff) };
-            u8 b{ static_cast<u8>(to >> shift & 0xff) };
-            result |= round_pos<u32>(static_cast<f32>(a) + static_cast<f32>(b - a) * factor) << shift;
-        }
-
-        return result;
+        return fast_lerp(from & 0xff, to & 0xff, factor) | fast_lerp(from >> 8 & 0xff, to >> 8 & 0xff, factor) << 8
+               | fast_lerp(from >> 16 & 0xff, to >> 16 & 0xff, factor) << 16
+               | fast_lerp(from >> 24, to >> 24, factor) << 24;
     }
 
     export u32 bilerp_color(u32 tl, u32 tr, u32 bl, u32 br, f32 factor_x, f32 factor_y) noexcept {
