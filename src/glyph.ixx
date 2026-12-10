@@ -257,18 +257,11 @@ namespace gm {
 
                     std::vector<u8> padded(padded_size.prod());
                     std::mdspan padded_view{ padded.data(), padded_size.y(), padded_size.x() };
-                    if (!insert_result->flipped) {
-                        for (usize j{}; j < size.y(); ++j) {
-                            for (usize i{}; i < size.x(); ++i) {
-                                padded_view[j + _option.padding, i + _option.padding] = _alpha_map[alpha_view[j, i]];
-                            }
-                        }
-                    } else {
-                        for (usize j{}; j < size.y(); ++j) {
-                            for (usize i{}; i < size.x(); ++i) {
-                                padded_view[j + _option.padding, i + _option.padding]
-                                    = _alpha_map[alpha_view[size.x() - 1 - i, j]];
-                            }
+                    for (usize j{}; j < size.y(); ++j) {
+                        for (usize i{}; i < size.x(); ++i) {
+                            u8 alpha{ !insert_result->flipped ? alpha_view[j, i] : alpha_view[size.x() - 1 - i, j] };
+                            padded_view[j + _option.padding, i + _option.padding]
+                                = _option.gamma == 1 ? alpha : _alpha_map[alpha];
                         }
                     }
 
