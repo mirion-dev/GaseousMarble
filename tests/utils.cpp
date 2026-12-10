@@ -153,12 +153,6 @@ TEST_SUITE("gm2") {
             CHECK(with_opacity(0xffffffff, .25) == 0x40ffffff);
         }
 
-        SUBCASE("lerp_color") {
-            CHECK(lerp_color(0x00000000, 0xffffffff, 0) == 0x00000000);
-            CHECK(lerp_color(0x00000000, 0xffffffff, 1) == 0xffffffff);
-            CHECK(lerp_color(0x11223344, 0x55667788, .25) == 0x22334455);
-        }
-
         SUBCASE("bilerp_color") {
             CHECK(bilerp_color(0xff000000, 0x00ff0000, 0x0000ff00, 0x000000ff, 0, 0) == 0xff000000);
             CHECK(bilerp_color(0xff000000, 0x00ff0000, 0x0000ff00, 0x000000ff, 1, 0) == 0x00ff0000);

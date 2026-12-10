@@ -17,11 +17,6 @@ namespace gm {
         return static_cast<R>(x + T{ .5 });
     }
 
-    export template <std::unsigned_integral T, std::floating_point U>
-    T fast_lerp(T a, T b, U k) noexcept {
-        return gm::fast_round<T>(static_cast<U>(a) + (static_cast<U>(b) - static_cast<U>(a)) * k);
-    }
-
     template <class T>
         requires std::is_arithmetic_v<T>
     constexpr T pow(T x, unsigned n) noexcept {
@@ -163,16 +158,22 @@ namespace gm {
         return color & 0x00ffffff | fast_round<u32>(static_cast<f32>(color >> 24) * opacity) << 24;
     }
 
-    export u32 lerp_color(u32 from, u32 to, f32 factor) noexcept {
-        assert(0 <= factor && factor <= 1);
-        return fast_lerp(from & 0xff, to & 0xff, factor) | fast_lerp(from >> 8 & 0xff, to >> 8 & 0xff, factor) << 8
-               | fast_lerp(from >> 16 & 0xff, to >> 16 & 0xff, factor) << 16
-               | fast_lerp(from >> 24, to >> 24, factor) << 24;
-    }
-
     export u32 bilerp_color(u32 tl, u32 tr, u32 bl, u32 br, f32 factor_x, f32 factor_y) noexcept {
         assert(0 <= factor_x && factor_x <= 1 && 0 <= factor_y && factor_y <= 1);
-        return lerp_color(lerp_color(tl, tr, factor_x), lerp_color(bl, br, factor_x), factor_y);
+
+        u32 w_b{ fast_round<u32>(factor_y * 256) };
+        u32 w_t{ 256 - w_b };
+        u32 w_tr{ fast_round<u32>(factor_x * static_cast<f32>(w_t)) };
+        u32 w_tl{ w_t - w_tr };
+        u32 w_br{ fast_round<u32>(factor_x * static_cast<f32>(w_b)) };
+        u32 w_bl{ w_b - w_br };
+
+        auto extend{ [](u32 value) noexcept {
+            return value & 0x00ff00ff | static_cast<u64>(value & 0xff00ff00) << 24;
+        } };
+        u64 result{ extend(tl) * w_tl + extend(tr) * w_tr + extend(bl) * w_bl + extend(br) * w_br
+                    + 0x0080'0080'0080'0080 };
+        return result >> 8 & 0x00ff00ff | result >> 32 & 0xff00ff00;
     }
 
     export std::string to_string(std::wstring_view str) {
