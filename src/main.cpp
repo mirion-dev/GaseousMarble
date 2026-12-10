@@ -19,14 +19,14 @@ import gm;
 
 using namespace gm;
 
-String string_value;
+auto no_bad_alloc{ std::set_new_handler([] noexcept { std::abort(); }) };
 
+String string_value;
+std::unordered_map<std::string, DrawOption> option_map;
 std::unordered_map<std::string, boost::shared_ptr<Font>> font_map;
 std::unordered_map<boost::weak_ptr<Font>, std::string_view> key_map;
 LayoutCache layout_cache{ env::config().layout_cache_size };
 Draw draw{ layout_cache };
-
-std::unordered_map<std::string, DrawOption> option_map;
 
 template <std::floating_point R>
 R saturating_cast(Real value) noexcept {
