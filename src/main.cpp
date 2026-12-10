@@ -74,7 +74,14 @@ API Real gm2_hidden_new_font(Real raw_key, Real raw_name, Real raw_size, Real ra
         throw std::invalid_argument{ "Invalid font description" };
     }
 
-    auto font{ boost::make_shared<Font>(std::move(desc), env::config().atlas) };
+    GlyphAtlas atlas;
+    if (env::config().texture_filtering == D3DTEXF_POINT) {
+        atlas = { { env::config().atlas } };
+    } else {
+        atlas = { { env::config().atlas, 2, 1, .5f } };
+    }
+
+    auto font{ boost::make_shared<Font>(std::move(desc), std::move(atlas)) };
     auto [iter, inserted]{ font_map.try_emplace(std::move(key), font) };
     key_map.try_emplace(font, iter->first);
     if (!inserted) {

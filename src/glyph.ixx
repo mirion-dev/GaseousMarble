@@ -106,10 +106,22 @@ namespace gm {
         bool orientation{};
     };
 
-    export class GlyphAtlas {
-        static constexpr usize PADDING{ 1 };
+    export struct AtlasOption : AtlasUserOption {
+        f32 scale{ 1 };
+        usize padding{};
+        f32 gamma{ 1 };
+    };
 
-        AtlasOption _option{ .max_texture_num = 0 };
+    export class GlyphAtlas {
+        AtlasOption _option{ { .max_texture_num = 0 } };
+
+        std::array<u8, 256> _alpha_map{ [&] noexcept {
+            std::array<u8, 256> result;
+            for (usize i{}; i < result.size(); ++i) {
+                result[i] = fast_round<u8>(std::pow(static_cast<f32>(i) / 255.f, _option.gamma) * 255.f);
+            }
+            return result;
+        }() };
 
         std::unordered_map<GlyphSpec, GlyphMeta> _data;
         std::unordered_map<env::DwFontFace*, wil::com_ptr<env::DwFontFace>> _face_map;
@@ -170,11 +182,12 @@ namespace gm {
                 }
 
                 DWRITE_GLYPH_RUN run{ face.get(), spec.size, 1, &spec.gid };
+                DWRITE_MATRIX transform{ _option.scale, 0, 0, _option.scale };
                 wil::com_ptr<env::DwGlyphRunAnalysis> rasterizer;
                 GM_THROW_IF_FAILED(
                     env::dw().factory->CreateGlyphRunAnalysis(
                         &run,
-                        nullptr,
+                        &transform,
                         DWRITE_RENDERING_MODE1_NATURAL_SYMMETRIC,
                         DWRITE_MEASURING_MODE_NATURAL,
                         DWRITE_GRID_FIT_MODE_DISABLED,
@@ -194,7 +207,7 @@ namespace gm {
                 if ((size.array() == 0).any()) {
                     result.push_back(&_data.try_emplace(spec).first->second);
                 } else {
-                    Eigen::Vector2<usize> padded_size{ size + Eigen::Vector2<usize>::Constant(PADDING * 2) };
+                    Eigen::Vector2<usize> padded_size{ size + Eigen::Vector2<usize>::Constant(_option.padding * 2) };
                     if ((padded_size.array() > _option.texture_size.array()).any()
                         && (padded_size.reverse().array() > _option.texture_size.array()).any()) {
                         throw std::runtime_error{ "Glyph too large" };
@@ -203,8 +216,8 @@ namespace gm {
                     usize texture_num{ _texture_num };
                     wil::com_ptr texture{ _current_texture };
                     rectpack2D::empty_spaces bin{ _current_bin };
-                    rectpack2D::rect_wh box{ static_cast<isize>(size.x() + PADDING),
-                                             static_cast<isize>(size.y() + PADDING) };
+                    rectpack2D::rect_wh box{ static_cast<isize>(size.x() + _option.padding),
+                                             static_cast<isize>(size.y() + _option.padding) };
                     auto insert_result{ bin.insert(box) };
                     if (!insert_result) {
                         if (texture_num++ >= _option.max_texture_num) {
@@ -225,8 +238,8 @@ namespace gm {
 
                         lock = texture;
                         bin.reset(
-                            { static_cast<isize>(_option.texture_size.x() - PADDING),
-                              static_cast<isize>(_option.texture_size.y() - PADDING) }
+                            { static_cast<isize>(_option.texture_size.x() - _option.padding),
+                              static_cast<isize>(_option.texture_size.y() - _option.padding) }
                         );
                         insert_result = bin.insert(box);
                     }
@@ -246,14 +259,15 @@ namespace gm {
                     std::mdspan padded_view{ padded.data(), padded_size.y(), padded_size.x() };
                     if (!insert_result->flipped) {
                         for (usize j{}; j < size.y(); ++j) {
-                            std::ranges::copy_n(
-                                &alpha_view[j, 0], static_cast<isize>(size.x()), &padded_view[j + PADDING, PADDING]
-                            );
+                            for (usize i{}; i < size.x(); ++i) {
+                                padded_view[j + _option.padding, i + _option.padding] = _alpha_map[alpha_view[j, i]];
+                            }
                         }
                     } else {
                         for (usize j{}; j < size.y(); ++j) {
                             for (usize i{}; i < size.x(); ++i) {
-                                padded_view[j + PADDING, i + PADDING] = alpha_view[size.x() - 1 - i, j];
+                                padded_view[j + _option.padding, i + _option.padding]
+                                    = _alpha_map[alpha_view[size.x() - 1 - i, j]];
                             }
                         }
                     }
@@ -262,9 +276,9 @@ namespace gm {
                         lock = _current_texture;
                     }
 
-                    Eigen::Vector2<usize> pos{ static_cast<usize>(insert_result->x) + PADDING,
-                                               static_cast<usize>(insert_result->y) + PADDING };
-                    lock.update(pos - Eigen::Vector2<usize>::Constant(PADDING), padded_view);
+                    Eigen::Vector2<usize> pos{ static_cast<usize>(insert_result->x) + _option.padding,
+                                               static_cast<usize>(insert_result->y) + _option.padding };
+                    lock.update(pos - Eigen::Vector2<usize>::Constant(_option.padding), padded_view);
 
                     _texture_num = texture_num;
                     _current_texture = texture;

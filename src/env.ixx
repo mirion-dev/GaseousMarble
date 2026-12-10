@@ -34,7 +34,7 @@ struct glz::meta<Eigen::Vector2<T>> {
 
 namespace gm {
 
-    export struct AtlasOption {
+    export struct AtlasUserOption {
         Eigen::Vector2<u32> texture_size{ 1024, 1024 };
         u32 max_texture_num{ 16 };
 
@@ -50,8 +50,8 @@ namespace gm::env {
     constexpr auto CONFIG_PATH{ "gm2.toml" };
 
     export struct Config {
-        D3DTEXTUREFILTERTYPE texture_filter{ D3DTEXF_POINT };
-        AtlasOption atlas;
+        D3DTEXTUREFILTERTYPE texture_filtering{ D3DTEXF_LINEAR };
+        AtlasUserOption atlas;
         usize layout_cache_size{ 1024 };
         Eigen::Vector2f faux_italic_angle{ .2094395f, .2094395f };
 

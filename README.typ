@@ -53,7 +53,7 @@ The example project is located at `projects/example.gm82`. You may need to place
 = `gm2.toml`
 
 ```toml
-texture_filter = "point"                    # "point" | "linear": Texture filtering mode
+texture_filtering = "linear"                # "point" | "linear": Texture filtering mode
 layout_cache_size = 1024                    # Integer: Maximum number of cached layouts
 faux_italic_angle = [0.2094395, 0.2094395]  # Float[2]: Faux italic angles in *radians*
 

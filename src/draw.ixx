@@ -98,8 +98,8 @@ namespace gm {
             GM_THROW_IF_FAILED(device->SetRenderState(D3DRS_WRAP0, 0));
             GM_THROW_IF_FAILED(device->SetTextureStageState(0, D3DTSS_ADDRESSU, D3DTADDRESS_CLAMP));
             GM_THROW_IF_FAILED(device->SetTextureStageState(0, D3DTSS_ADDRESSV, D3DTADDRESS_CLAMP));
-            GM_THROW_IF_FAILED(device->SetTextureStageState(0, D3DTSS_MAGFILTER, env::config().texture_filter));
-            GM_THROW_IF_FAILED(device->SetTextureStageState(0, D3DTSS_MINFILTER, env::config().texture_filter));
+            GM_THROW_IF_FAILED(device->SetTextureStageState(0, D3DTSS_MAGFILTER, env::config().texture_filtering));
+            GM_THROW_IF_FAILED(device->SetTextureStageState(0, D3DTSS_MINFILTER, env::config().texture_filtering));
             GM_THROW_IF_FAILED(device->SetTextureStageState(0, D3DTSS_MIPFILTER, D3DTEXF_NONE));
 
             GM_THROW_IF_FAILED(device->SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_DIFFUSE));
@@ -166,6 +166,7 @@ namespace gm {
                 std::array{ 0, 1, 2, 3 }, std::array{ 2, 0, 3, 1 }, std::array{ 3, 2, 1, 0 }, std::array{ 1, 3, 0, 2 }
             };
 
+            Eigen::Vector2f padding{ Eigen::Vector2f::Constant(atlas.option().padding > 0 ? .5f : 0) };
             Eigen::Vector2f texture_size{ atlas.option().texture_size.cast<f32>() };
             std::unordered_map<wil::com_ptr<IDirect3DTexture8>, std::vector<Vertex>> batches;
             for (auto [glyph, meta] : std::views::zip(glyphs, glyph_meta)) {
@@ -179,8 +180,8 @@ namespace gm {
                     size.reverseInPlace();
                 }
 
-                Eigen::AlignedBox2f aabb{ start - Eigen::Vector2f::Constant(.5f),
-                                          start + size.cast<f32>() + Eigen::Vector2f::Constant(.5f) };
+                Eigen::AlignedBox2f aabb{ (start - padding) / atlas.option().scale,
+                                          (start + size.cast<f32>() + padding) / atlas.option().scale };
                 Eigen::Affine2f transform{ user_transform * Eigen::Translation2f{ glyph.pos }
                                            * _faux_italic_transforms[std::to_underlying(glyph.faux_italic)] };
                 if (!view.intersects(aabb.transformed(transform))) {
@@ -190,10 +191,8 @@ namespace gm {
                 auto& uv_map{
                     UV_ORIENTATION_MAP[(0 - meta->orientation + UV_ORIENTATION_MAP.size()) % UV_ORIENTATION_MAP.size()]
                 };
-                Eigen::AlignedBox2f uv_aabb{
-                    (meta->start.cast<f32>() - Eigen::Vector2f::Constant(.5f)).cwiseQuotient(texture_size),
-                    (meta->end.cast<f32>() + Eigen::Vector2f::Constant(.5f)).cwiseQuotient(texture_size)
-                };
+                Eigen::AlignedBox2f uv_aabb{ (meta->start.cast<f32>() - padding).cwiseQuotient(texture_size),
+                                             (meta->end.cast<f32>() + padding).cwiseQuotient(texture_size) };
                 Eigen::AlignedBox2f norm_aabb{
                     (aabb.min() + glyph.pos - text_aabb.min()).cwiseQuotient(text_aabb.sizes()).cwiseMax(0).cwiseMin(1),
                     (aabb.max() + glyph.pos - text_aabb.min()).cwiseQuotient(text_aabb.sizes()).cwiseMax(0).cwiseMin(1)
