@@ -99,7 +99,8 @@ Add a font from system fonts or font files.
 
 Remove a font.
 
-<h2><code>gm2_draw_text(x, y, text, color?)</code><br />
+<h2><code>gm2_draw_text(x, y, text)</code><br />
+<code>gm2_draw_text(x, y, text, color)</code><br />
 <code>gm2_get_aabb_x(text)</code><br />
 <code>gm2_get_aabb_y(text)</code><br />
 <code>gm2_get_aabb_width(text)</code><br />

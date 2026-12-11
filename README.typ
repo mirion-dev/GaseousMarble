@@ -113,7 +113,8 @@ Add a font from system fonts or font files.
 Remove a font.
 
 = #[
-    `gm2_draw_text(x, y, text, color?)`\
+    `gm2_draw_text(x, y, text)`\
+    `gm2_draw_text(x, y, text, color)`\
     `gm2_get_aabb_x(text)`\
     `gm2_get_aabb_y(text)`\
     `gm2_get_aabb_width(text)`\

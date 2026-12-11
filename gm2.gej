@@ -1099,7 +1099,7 @@
 					"name": "gm2_add_transform",
 					"extname": "",
 					"calltype": 2,
-					"helpline": "gm2_add_transform(...)",
+					"helpline": "gm2_add_transform([a00,a01,a10,a11[,dx,dy]])",
 					"hidden": false,
 					"argtypes": null,
 					"returntype": 2
@@ -1108,7 +1108,7 @@
 					"name": "gm2_draw_text",
 					"extname": "",
 					"calltype": 2,
-					"helpline": "gm2_draw_text(x,y,text,color?)",
+					"helpline": "gm2_draw_text(x,y,text[,color])",
 					"hidden": false,
 					"argtypes": null,
 					"returntype": 2
@@ -1126,7 +1126,7 @@
 					"name": "gm2_make_rgb",
 					"extname": "",
 					"calltype": 2,
-					"helpline": "gm2_make_rgb(...)",
+					"helpline": "gm2_make_rgb(rgb,alpha=1|red,green,blue,alpha=1)",
 					"hidden": false,
 					"argtypes": null,
 					"returntype": 2
@@ -1144,7 +1144,7 @@
 					"name": "gm2_set_color",
 					"extname": "",
 					"calltype": 2,
-					"helpline": "gm2_set_color(...)",
+					"helpline": "gm2_set_color(color|top,bottom|tl,tr,bl,br)",
 					"hidden": false,
 					"argtypes": null,
 					"returntype": 2
@@ -1153,7 +1153,7 @@
 					"name": "gm2_set_transform",
 					"extname": "",
 					"calltype": 2,
-					"helpline": "gm2_set_transform(...)",
+					"helpline": "gm2_set_transform(a00,a01,a10,a11[,dx,dy])",
 					"hidden": false,
 					"argtypes": null,
 					"returntype": 2
