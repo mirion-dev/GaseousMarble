@@ -287,20 +287,20 @@ namespace gm {
         // [IDWriteTextLayout4]
         // NOT PLANNED: All methods are used for VF
 
-        DWRITE_TEXT_ALIGNMENT text_alignment() const noexcept {
-            return static_cast<DWRITE_TEXT_ALIGNMENT>(alignment[0]);
-        }
-
-        DWRITE_PARAGRAPH_ALIGNMENT par_alignment() const noexcept {
-            return static_cast<DWRITE_PARAGRAPH_ALIGNMENT>(alignment[1]);
-        }
-
         DWRITE_READING_DIRECTION text_direction() const noexcept {
             return static_cast<DWRITE_READING_DIRECTION>(direction[0]);
         }
 
         DWRITE_FLOW_DIRECTION par_direction() const noexcept {
             return static_cast<DWRITE_FLOW_DIRECTION>(direction[1]);
+        }
+
+        DWRITE_TEXT_ALIGNMENT text_alignment() const noexcept {
+            return static_cast<DWRITE_TEXT_ALIGNMENT>(alignment[0]);
+        }
+
+        DWRITE_PARAGRAPH_ALIGNMENT par_alignment() const noexcept {
+            return static_cast<DWRITE_PARAGRAPH_ALIGNMENT>(alignment[1]);
         }
 
         bool is_box_model() const noexcept {

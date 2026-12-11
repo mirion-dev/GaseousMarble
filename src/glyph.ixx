@@ -207,7 +207,7 @@ namespace gm {
                 if ((size.array() == 0).any()) {
                     result.push_back(&_data.try_emplace(spec).first->second);
                 } else {
-                    Eigen::Vector2<usize> padded_size{ size + Eigen::Vector2<usize>::Constant(_option.padding * 2) };
+                    Eigen::Vector2<usize> padded_size{ size.array() + _option.padding * 2 };
                     if ((padded_size.array() > _option.texture_size.array()).any()
                         && (padded_size.reverse().array() > _option.texture_size.array()).any()) {
                         throw std::runtime_error{ "Glyph too large" };
@@ -271,7 +271,7 @@ namespace gm {
 
                     Eigen::Vector2<usize> pos{ static_cast<usize>(insert_result->x) + _option.padding,
                                                static_cast<usize>(insert_result->y) + _option.padding };
-                    lock.update(pos - Eigen::Vector2<usize>::Constant(_option.padding), padded_view);
+                    lock.update(pos.array() - _option.padding, padded_view);
 
                     _texture_num = texture_num;
                     _current_texture = texture;

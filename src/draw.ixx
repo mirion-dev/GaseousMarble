@@ -158,9 +158,9 @@ namespace gm {
 
             Eigen::Affine2f user_transform{ _option.transform };
             if (_option.is_box_model()) {
-                user_transform.translate(-_option.max_size.cwiseProduct(_option.origin));
+                user_transform.translate((-_option.max_size.array() * _option.origin.array()).matrix());
             }
-            user_transform.pretranslate(pos - Eigen::Vector2f::Constant(.5f));
+            user_transform.pretranslate((pos.array() - .5f).matrix());
 
             static constexpr std::array UV_ORIENTATION_MAP{
                 std::array{ 0, 1, 2, 3 }, std::array{ 2, 0, 3, 1 }, std::array{ 3, 2, 1, 0 }, std::array{ 1, 3, 0, 2 }
@@ -252,11 +252,11 @@ namespace gm {
 
             Eigen::AlignedBox2f aabb{ _cache->get({ text, _option }).aabb };
             if (_option.is_box_model()) {
-                aabb.translate(-_option.max_size.cwiseProduct(_option.origin));
+                aabb.translate((-_option.max_size.array() * _option.origin.array()).matrix());
             }
 
             aabb.transform(_option.transform);
-            aabb.translate(-Eigen::Vector2f::Constant(.5f));
+            aabb.translate(Eigen::Vector2f::Constant(-.5f));
             return aabb;
         }
     };
