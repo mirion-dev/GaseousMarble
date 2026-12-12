@@ -259,7 +259,7 @@ namespace gm {
                     std::mdspan padded_view{ padded.data(), padded_size.y(), padded_size.x() };
                     for (usize j{}; j < size.y(); ++j) {
                         for (usize i{}; i < size.x(); ++i) {
-                            u8 alpha{ !insert_result->flipped ? alpha_view[j, i] : alpha_view[size.x() - 1 - i, j] };
+                            u8 alpha{ insert_result->flipped ? alpha_view[size.x() - 1 - i, j] : alpha_view[j, i] };
                             padded_view[j + _option.padding, i + _option.padding]
                                 = _option.gamma == 1 ? alpha : _alpha_map[alpha];
                         }

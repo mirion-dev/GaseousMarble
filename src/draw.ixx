@@ -58,6 +58,12 @@ namespace gm {
             result[2].shear(std::tan(env::config().faux_italic_angle.y()), 0);
             return result;
         }() };
+        static inline std::array<Eigen::Affine2f, 4> _orientation_transforms{
+            Eigen::Affine2f::Identity(),
+            Eigen::Affine2f{ Eigen::Matrix2f{ { 0, -1 }, { 1, 0 } } },
+            Eigen::Affine2f{ Eigen::Matrix2f{ { -1, 0 }, { 0, -1 } } },
+            Eigen::Affine2f{ Eigen::Matrix2f{ { 0, 1 }, { -1, 0 } } }
+        };
 
         DrawOption _option;
 
@@ -162,12 +168,11 @@ namespace gm {
             }
             user_transform.pretranslate((pos.array() - .5f).matrix());
 
-            static constexpr std::array UV_ORIENTATION_MAP{
-                std::array{ 0, 1, 2, 3 }, std::array{ 2, 0, 3, 1 }, std::array{ 3, 2, 1, 0 }, std::array{ 1, 3, 0, 2 }
-            };
+            static constexpr std::array UV_ORIENTATION_MAP{ std::array{ 0, 1, 2, 3 }, std::array{ 1, 3, 0, 2 } };
 
-            Eigen::Vector2f padding{ Eigen::Vector2f::Constant(atlas.option().padding > 0 ? .5f : 0) };
+            f32 padding{ atlas.option().padding > 0 ? .5f : 0 };
             Eigen::Vector2f texture_size{ atlas.option().texture_size.cast<f32>() };
+            Eigen::Vector2f inv_text_size{ (text_aabb.sizes().array() > 0).select(1 / text_aabb.sizes().array(), 0) };
             std::unordered_map<wil::com_ptr<IDirect3DTexture8>, std::vector<Vertex>> batches;
             for (auto [glyph, meta] : std::views::zip(glyphs, glyph_meta)) {
                 if (!meta->texture) {
@@ -180,28 +185,28 @@ namespace gm {
                     size.reverseInPlace();
                 }
 
-                Eigen::AlignedBox2f aabb{ (start - padding) / atlas.option().scale,
-                                          (start + size.cast<f32>() + padding) / atlas.option().scale };
-                Eigen::Affine2f transform{ user_transform * Eigen::Translation2f{ glyph.pos }
-                                           * _faux_italic_transforms[std::to_underlying(glyph.faux_italic)] };
-                if (!view.intersects(aabb.transformed(transform))) {
+                Eigen::AlignedBox2f raw_aabb{ (start.array() - padding) / atlas.option().scale,
+                                              ((start + size.cast<f32>()).array() + padding) / atlas.option().scale };
+                auto& orientation_transform{ _orientation_transforms[glyph.orientation] };
+                auto& faux_italic_transform{ _faux_italic_transforms[static_cast<usize>(glyph.faux_italic)] };
+                Eigen::Affine2f transform{ user_transform * Eigen::Translation2f{ glyph.pos } * orientation_transform
+                                           * faux_italic_transform };
+                if (!view.intersects(raw_aabb.transformed(transform))) {
                     continue;
                 }
 
-                auto& uv_map{
-                    UV_ORIENTATION_MAP[(0 - meta->orientation + UV_ORIENTATION_MAP.size()) % UV_ORIENTATION_MAP.size()]
-                };
-                Eigen::AlignedBox2f uv_aabb{ (meta->start.cast<f32>() - padding).cwiseQuotient(texture_size),
-                                             (meta->end.cast<f32>() + padding).cwiseQuotient(texture_size) };
-                Eigen::AlignedBox2f norm_aabb{
-                    (aabb.min() + glyph.pos - text_aabb.min()).cwiseQuotient(text_aabb.sizes()).cwiseMax(0).cwiseMin(1),
-                    (aabb.max() + glyph.pos - text_aabb.min()).cwiseQuotient(text_aabb.sizes()).cwiseMax(0).cwiseMin(1)
-                };
+                Eigen::AlignedBox2f uv_aabb{ (meta->start.cast<f32>().array() - padding) / texture_size.array(),
+                                             (meta->end.cast<f32>().array() + padding) / texture_size.array() };
+                auto& uv_map{ UV_ORIENTATION_MAP[meta->orientation] };
+                Eigen::Affine2f norm_transform{ Eigen::Scaling(inv_text_size)
+                                                * Eigen::Translation2f{ glyph.pos - text_aabb.min() }
+                                                * orientation_transform };
                 std::array<Vertex, 4> vertices;
                 for (usize i{}; i < vertices.size(); ++i) {
-                    Eigen::Vector2f corner{ transform * aabb.corner(static_cast<Eigen::AlignedBox2f::CornerType>(i)) };
+                    Eigen::Vector2f raw_corner{ raw_aabb.corner(static_cast<Eigen::AlignedBox2f::CornerType>(i)) };
+                    Eigen::Vector2f corner{ transform * raw_corner };
                     Eigen::Vector2f uv{ uv_aabb.corner(static_cast<Eigen::AlignedBox2f::CornerType>(uv_map[i])) };
-                    Eigen::Vector2f factor{ norm_aabb.corner(static_cast<Eigen::AlignedBox2f::CornerType>(i)) };
+                    Eigen::Vector2f factor{ (norm_transform * raw_corner).array().max(0).min(1) };
                     u32 color{ with_opacity(
                         bilerp_color(
                             _option.color[0],

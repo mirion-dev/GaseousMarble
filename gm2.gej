@@ -1017,6 +1017,16 @@
 					"hidden": false
 				},
 				{
+					"name": "gm2_par_direction_ltr",
+					"value": "32",
+					"hidden": false
+				},
+				{
+					"name": "gm2_par_direction_rtl",
+					"value": "48",
+					"hidden": false
+				},
+				{
 					"name": "gm2_par_direction_ttb",
 					"value": "0",
 					"hidden": false
@@ -1042,6 +1052,11 @@
 					"hidden": false
 				},
 				{
+					"name": "gm2_text_direction_btt",
+					"value": "3",
+					"hidden": false
+				},
+				{
 					"name": "gm2_text_direction_ltr",
 					"value": "0",
 					"hidden": false
@@ -1049,6 +1064,11 @@
 				{
 					"name": "gm2_text_direction_rtl",
 					"value": "1",
+					"hidden": false
+				},
+				{
+					"name": "gm2_text_direction_ttb",
+					"value": "2",
 					"hidden": false
 				},
 				{

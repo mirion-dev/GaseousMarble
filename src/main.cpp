@@ -153,26 +153,12 @@ API Real gm2_hidden_make_hsv(Real raw_hue, Real raw_saturation, Real raw_value, 
 }
 
 API Real gm2_set_text_direction(Real raw_text_direction) noexcept {
-    LayoutOption::Direction direction{ from_value, saturating_cast<u32>(raw_text_direction, 0) };
-    if (direction[0] == DWRITE_READING_DIRECTION_TOP_TO_BOTTOM) {
-        direction[0] = DWRITE_READING_DIRECTION_LEFT_TO_RIGHT;
-    } else if (direction[0] == DWRITE_READING_DIRECTION_BOTTOM_TO_TOP) {
-        direction[0] = DWRITE_READING_DIRECTION_RIGHT_TO_LEFT;
-    }
-
-    draw.option().direction[0] = direction[0];
+    draw.option().direction[0] = LayoutOption::Direction{ from_value, saturating_cast<u32>(raw_text_direction, 0) }[0];
     return S_OK;
 }
 
 API Real gm2_set_par_direction(Real raw_par_direction) noexcept {
-    LayoutOption::Direction direction{ from_value, saturating_cast<u32>(raw_par_direction, 0) };
-    if (direction[1] == DWRITE_FLOW_DIRECTION_LEFT_TO_RIGHT) {
-        direction[1] = DWRITE_FLOW_DIRECTION_TOP_TO_BOTTOM;
-    } else if (direction[1] == DWRITE_FLOW_DIRECTION_RIGHT_TO_LEFT) {
-        direction[1] = DWRITE_FLOW_DIRECTION_BOTTOM_TO_TOP;
-    }
-
-    draw.option().direction[1] = direction[1];
+    draw.option().direction[1] = LayoutOption::Direction{ from_value, saturating_cast<u32>(raw_par_direction, 0) }[1];
     return S_OK;
 }
 

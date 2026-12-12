@@ -109,9 +109,13 @@ globalvar gm2_font_stretch_ultra_expanded { gm2_font_stretch_ultra_expanded  = 9
 
 globalvar gm2_text_direction_ltr{ gm2_text_direction_ltr = 0 }
 globalvar gm2_text_direction_rtl{ gm2_text_direction_rtl = 1 }
+globalvar gm2_text_direction_ttb{ gm2_text_direction_ttb = 2 }
+globalvar gm2_text_direction_btt{ gm2_text_direction_btt = 3 }
 
 globalvar gm2_par_direction_ttb{ gm2_par_direction_ttb = 0 << 4 }
 globalvar gm2_par_direction_btt{ gm2_par_direction_btt = 1 << 4 }
+globalvar gm2_par_direction_ltr{ gm2_par_direction_ltr = 2 << 4 }
+globalvar gm2_par_direction_rtl{ gm2_par_direction_rtl = 3 << 4 }
 
 globalvar gm2_text_alignment_leading  { gm2_text_alignment_leading   = 0 }
 globalvar gm2_text_alignment_center   { gm2_text_alignment_center    = 2 }

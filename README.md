@@ -17,7 +17,6 @@ The example project is located at `projects/example.gm82`. You may need to place
 ### Roadmap
 
 - Support text effects.
-- Support vertical writing.
 
 ### Development
 
@@ -154,11 +153,15 @@ Set or get the text direction and the paragraph direction.
 | --- |
 | `gm2_text_direction_ltr` |
 | `gm2_text_direction_rtl` |
+| `gm2_text_direction_ttb` |
+| `gm2_text_direction_btt` |
 
 | **Constant** |
 | --- |
 | `gm2_par_direction_ttb` |
 | `gm2_par_direction_btt` |
+| `gm2_par_direction_ltr` |
+| `gm2_par_direction_rtl` |
 
 <h2><code>gm2_set_alignment(alignment)</code><br />
 <code>gm2_set_text_alignment(text_alignment)</code><br />

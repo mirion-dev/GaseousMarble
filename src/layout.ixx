@@ -34,6 +34,11 @@ namespace gm {
     };
 
     class LayoutCollector : public winrt::implements<LayoutCollector, env::DwTextRenderer> {
+        static inline std::array<Eigen::Matrix2f, 4> _orientation_transforms{ Eigen::Matrix2f::Identity(),
+                                                                              Eigen::Matrix2f{ { 0, -1 }, { 1, 0 } },
+                                                                              Eigen::Matrix2f{ { -1, 0 }, { 0, -1 } },
+                                                                              Eigen::Matrix2f{ { 0, 1 }, { -1, 0 } } };
+
     public:
         struct Context {
             std::vector<GlyphInstance>& glyphs;
@@ -131,7 +136,6 @@ namespace gm {
             );
         }
 
-        // NOT PLANNED: Arguments used for vertical writing (`orientation_angle`)
         STDMETHODIMP DrawGlyphRun(
             void* client_drawing_context,
             FLOAT baseline_origin_x,
@@ -145,7 +149,7 @@ namespace gm {
             assert(client_drawing_context != nullptr);
 
             Context& context{ *static_cast<Context*>(client_drawing_context) };
-            Eigen::Vector2f pos{ baseline_origin_x, baseline_origin_y };
+            Eigen::Vector2f origin{ baseline_origin_x, baseline_origin_y };
 
             wil::com_ptr_nothrow face_base{ glyph_run->fontFace };
             wil::com_ptr<env::DwFontFace> face;
@@ -155,48 +159,56 @@ namespace gm {
             face->GetMetrics(&face_metrics);
 
             f32 size{ glyph_run->fontEmSize };
-            bool is_ltr{ glyph_run->bidiLevel % 2 == 0 };
+            bool is_sideways{ static_cast<bool>(glyph_run->isSideways) };
+            bool is_rtl{ glyph_run->bidiLevel % 2 == 1 };
             f32 scale{ size / static_cast<f32>(face_metrics.designUnitsPerEm) };
+            usize orientation{ (static_cast<usize>(orientation_angle) + is_sideways) % 4 };
             GlyphInstance::FauxItalic faux_italic{};
             if (face->GetSimulations() & DWRITE_FONT_SIMULATIONS_OBLIQUE) {
-                faux_italic = !glyph_run->isSideways ? GlyphInstance::FauxItalic::horizontal
-                                                     : GlyphInstance::FauxItalic::vertical;
+                faux_italic = is_sideways ? GlyphInstance::FauxItalic::vertical : GlyphInstance::FauxItalic::horizontal;
             }
 
-            std::vector<i32> raw_advances;
-            if (!is_ltr) {
-                raw_advances.resize(glyph_run->glyphCount);
-                GM_RETURN_IF_FAILED(
-                    face->GetDesignGlyphAdvances(glyph_run->glyphCount, glyph_run->glyphIndices, raw_advances.data())
-                );
+            std::vector<DWRITE_GLYPH_METRICS> metrics;
+            if (is_sideways || is_rtl) {
+                metrics.resize(glyph_run->glyphCount);
+                GM_RETURN_IF_FAILED(face->GetDesignGlyphMetrics(
+                    glyph_run->glyphIndices, glyph_run->glyphCount, metrics.data(), is_sideways
+                ));
             }
 
+            f32 cursor{};
             for (usize i{}; i < glyph_run->glyphCount; ++i) {
                 GlyphSpec spec{ face, glyph_run->glyphIndices[i], size };
-                Eigen::Vector2f draw_pos{ pos };
+                f32 advance{ glyph_run->glyphAdvances != nullptr ? glyph_run->glyphAdvances[i] : 0 };
+                f32 offset_x{ glyph_run->glyphOffsets != nullptr ? glyph_run->glyphOffsets[i].advanceOffset : 0 };
+                f32 offset_y{ glyph_run->glyphOffsets != nullptr ? -glyph_run->glyphOffsets[i].ascenderOffset : 0 };
 
-                f32 advance{};
-                if (glyph_run->glyphAdvances != nullptr) {
-                    advance = glyph_run->glyphAdvances[i];
-                }
-
-                f32 offset_x{};
-                f32 offset_y{};
-                if (glyph_run->glyphOffsets != nullptr) {
-                    offset_x = glyph_run->glyphOffsets[i].advanceOffset;
-                    offset_y = glyph_run->glyphOffsets[i].ascenderOffset;
-                }
-
-                draw_pos.y() -= offset_y;
-                if (is_ltr) {
-                    draw_pos.x() += offset_x;
-                    pos.x() += advance;
+                Eigen::Vector2f pos{ cursor, offset_y };
+                if (!is_sideways) {
+                    if (!is_rtl) {
+                        pos.x() += offset_x;
+                    } else {
+                        pos.x() -= offset_x + static_cast<f32>(metrics[i].advanceWidth) * scale;
+                    }
                 } else {
-                    draw_pos.x() -= offset_x + static_cast<f32>(raw_advances[i]) * scale;
-                    pos.x() -= advance;
+                    pos.x() += static_cast<f32>(metrics[i].verticalOriginY) * scale;
+                    pos.y() += static_cast<f32>(metrics[i].advanceWidth) * scale / 2;
+                    if (!is_rtl) {
+                        pos.x() += offset_x;
+                    } else {
+                        pos.x() -= offset_x + static_cast<f32>(metrics[i].advanceHeight) * scale;
+                    }
                 }
 
-                context.glyphs.emplace_back(spec, draw_pos, DWRITE_GLYPH_ORIENTATION_ANGLE_0_DEGREES, faux_italic);
+                if (!is_rtl) {
+                    cursor += advance;
+                } else {
+                    cursor -= advance;
+                }
+
+                context.glyphs.emplace_back(
+                    spec, origin + _orientation_transforms[orientation] * pos, orientation_angle, faux_italic
+                );
             }
 
             return S_OK;
@@ -259,7 +271,6 @@ namespace gm {
         };
 
         // [IDWriteTextFormat]
-        // NOT PLANNED: Enumerators used for vertical writing
         Direction direction;
         Alignment alignment;
         // `WRAP` is disabled because `EMERGENCY_BREAK` and `WHOLE_WORD` are more specific
@@ -303,16 +314,25 @@ namespace gm {
             return static_cast<DWRITE_PARAGRAPH_ALIGNMENT>(alignment[1]);
         }
 
+        bool is_text_forward() const noexcept {
+            return text_direction() % 2 == 0;
+        }
+
+        bool is_par_forward() const noexcept {
+            return par_direction() % 2 == 0;
+        }
+
+        bool is_vertical_writing() const noexcept {
+            return text_direction() >> 1;
+        }
+
         bool is_box_model() const noexcept {
             return (max_size.array() > 0).all();
         }
 
         bool is_valid() const noexcept {
             return direction[2] == 0
-                   && text_direction() != DWRITE_READING_DIRECTION_TOP_TO_BOTTOM
-                   && text_direction() != DWRITE_READING_DIRECTION_BOTTOM_TO_TOP
-                   && par_direction() != DWRITE_FLOW_DIRECTION_LEFT_TO_RIGHT
-                   && par_direction() != DWRITE_FLOW_DIRECTION_RIGHT_TO_LEFT
+                   && text_direction() >> 1 == par_direction() >> 1
                    && alignment[2] == 0
                    && word_wrapping != DWRITE_WORD_WRAPPING_WRAP
                    && tab_spacing >= 0
@@ -456,48 +476,39 @@ namespace gm {
 
             // [IDWriteTextLayout]
             Eigen::Vector2f max_size{
-                (spec.option.max_size.array() == 0).select(LayoutOption::INFINITY_, spec.option.max_size.array())
+                (spec.option.max_size.array() > 0).select(spec.option.max_size, LayoutOption::INFINITY_)
             };
-            GM_THROW_IF_FAILED(layout->SetMaxWidth(max_size.x() + spec.option.letter_spacing));
-            GM_THROW_IF_FAILED(layout->SetMaxHeight(max_size.y()));
+            f32 extra_width{ spec.option.is_vertical_writing() ? 0 : spec.option.letter_spacing };
+            f32 extra_height{ spec.option.letter_spacing - extra_width };
+            GM_THROW_IF_FAILED(layout->SetMaxWidth(max_size.x() + extra_width));
+            GM_THROW_IF_FAILED(layout->SetMaxHeight(max_size.y() + extra_height));
 
+            bool insert_text_both{ spec.option.text_alignment() == DWRITE_TEXT_ALIGNMENT_CENTER };
+            bool insert_text_before{ spec.option.is_text_forward()
+                                     == (spec.option.text_alignment() == DWRITE_TEXT_ALIGNMENT_TRAILING) };
+            bool insert_par_both{ spec.option.par_alignment() == DWRITE_PARAGRAPH_ALIGNMENT_CENTER };
+            bool insert_par_before{ spec.option.is_par_forward()
+                                    == (spec.option.par_alignment() == DWRITE_PARAGRAPH_ALIGNMENT_FAR) };
+            isize index_text{ spec.option.is_vertical_writing() };
+            isize index_par{ 1 - index_text };
             if (!spec.option.is_box_model()) {
-                if (spec.option.text_alignment() == DWRITE_TEXT_ALIGNMENT_CENTER) {
-                    draw_pos.x() -= max_size.x() / 2;
-                } else if (
-                    (spec.option.text_direction() == DWRITE_READING_DIRECTION_LEFT_TO_RIGHT)
-                    == (spec.option.text_alignment() == DWRITE_TEXT_ALIGNMENT_TRAILING)
-                ) {
-                    draw_pos.x() -= max_size.x();
-                }
-
-                if (spec.option.par_alignment() == DWRITE_PARAGRAPH_ALIGNMENT_CENTER) {
-                    draw_pos.y() -= max_size.y() / 2;
-                } else if (
-                    (spec.option.par_direction() == DWRITE_FLOW_DIRECTION_TOP_TO_BOTTOM)
-                    == (spec.option.par_alignment() == DWRITE_PARAGRAPH_ALIGNMENT_FAR)
-                ) {
-                    draw_pos.y() -= max_size.y();
-                }
-
+                draw_pos[index_text] -= insert_text_both     ? max_size[index_text] / 2
+                                        : insert_text_before ? max_size[index_text]
+                                                             : 0;
+                draw_pos[index_par] -= insert_par_both     ? max_size[index_par] / 2
+                                       : insert_par_before ? max_size[index_par]
+                                                           : 0;
                 pos = draw_pos;
             }
 
             // [IDWriteTextLayout1]
-            f32 leading_spacing{};
-            if (spec.option.text_alignment() == DWRITE_TEXT_ALIGNMENT_CENTER) {
-                leading_spacing = spec.option.letter_spacing / 2;
-            } else if (
-                (spec.option.text_direction() == DWRITE_READING_DIRECTION_LEFT_TO_RIGHT)
-                == (spec.option.text_alignment() == DWRITE_TEXT_ALIGNMENT_TRAILING)
-            ) {
-                leading_spacing = spec.option.letter_spacing;
-            }
+            f32 leading_spacing{ insert_text_both     ? spec.option.letter_spacing / 2
+                                 : insert_text_before ? spec.option.letter_spacing
+                                                      : 0 };
             f32 trailing_spacing{ spec.option.letter_spacing - leading_spacing };
             GM_THROW_IF_FAILED(layout->SetCharacterSpacing(leading_spacing, trailing_spacing, 0, range));
 
-            draw_pos.x() -= spec.option.text_direction() == DWRITE_READING_DIRECTION_LEFT_TO_RIGHT ? leading_spacing
-                                                                                                   : trailing_spacing;
+            draw_pos[index_text] -= spec.option.is_text_forward() ? leading_spacing : trailing_spacing;
 
             // [IDWriteTextLayout3]
             DWRITE_LINE_SPACING line_spacing{ spec.option.line_spacing.type,
@@ -517,7 +528,8 @@ namespace gm {
             GM_THROW_IF_FAILED(layout->GetMetrics(&metrics));
 
             Eigen::Vector2f start{ pos + Eigen::Vector2f{ metrics.left, metrics.top } };
-            Eigen::Vector2f size{ std::max(metrics.width - spec.option.letter_spacing, 0.f), metrics.height };
+            Eigen::Vector2f size{ std::max(metrics.width - extra_width, 0.f),
+                                  std::max(metrics.height - extra_height, 0.f) };
             result.aabb = { start, start + size };
 
             return result;
