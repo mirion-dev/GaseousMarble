@@ -12,6 +12,7 @@ The example project is located at `projects/example.gm82`. You may need to place
 - Number: Nth page
 - `B`: Bold font
 - `I`: Italic font
+- `V`: Vertical writing
 
 #quote[
     [!warning]
