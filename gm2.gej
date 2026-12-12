@@ -1119,7 +1119,7 @@
 					"name": "gm2_add_transform",
 					"extname": "",
 					"calltype": 2,
-					"helpline": "gm2_add_transform([a00,a01,a10,a11[,dx,dy]])",
+					"helpline": "gm2_add_transform(a00,a01,a10,a11[,dx,dy])",
 					"hidden": false,
 					"argtypes": null,
 					"returntype": 2
@@ -1173,7 +1173,7 @@
 					"name": "gm2_set_transform",
 					"extname": "",
 					"calltype": 2,
-					"helpline": "gm2_set_transform(a00,a01,a10,a11[,dx,dy])",
+					"helpline": "gm2_set_transform([a00,a01,a10,a11[,dx,dy]])",
 					"hidden": false,
 					"argtypes": null,
 					"returntype": 2
