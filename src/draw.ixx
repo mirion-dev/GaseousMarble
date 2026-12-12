@@ -261,7 +261,6 @@ namespace gm {
             }
 
             aabb.transform(_option.transform);
-            aabb.translate(Eigen::Vector2f::Constant(-.5f));
             return aabb;
         }
     };
