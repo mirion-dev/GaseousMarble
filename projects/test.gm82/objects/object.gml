@@ -340,17 +340,7 @@ if (page == 0) {
 
         var i{}
         for (i = 1; i <= 3; i += 1) {
-            var xx{}
-            var yy{}
-            if (!vertical) {
-                xx = grid_mesh_col[0]
-                yy = grid_mesh_row[i]
-            } else {
-                xx = grid_mesh_col[i]
-                yy = grid_mesh_row[0]
-            }
-
-            gm2_draw_text(xx, yy, string(param[i]))
+            gm2_draw_text(grid_mesh_col[i * vertical], grid_mesh_row[i * !vertical], string(param[i]))
         }
 
         if (vertical) {
@@ -370,11 +360,7 @@ if (page == 0) {
             }
 
             draw_circle_color(xx, yy, 5, $e6b689, $e6b689, false)
-            if (!vertical) {
-                gm2_set_max_width(param[i])
-            } else {
-                gm2_set_max_height(param[i])
-            }
+            gm2_set_max_size(param[i] * !vertical, param[i] * vertical)
             gm2_draw_text(xx, yy, "It was the best of times, 这是一个最坏的时代, それは智慧の時代であり, 어리석음의 시대이기도 했다.")
         }
 
@@ -638,17 +624,7 @@ if (page == 0) {
 
         var i{}
         for (i = 1; i <= 3; i += 1) {
-            var xx{}
-            var yy{}
-            if (!vertical) {
-                xx = grid_mesh_col[0]
-                yy = grid_mesh_row[i]
-            } else {
-                xx = grid_mesh_col[i]
-                yy = grid_mesh_row[0]
-            }
-
-            gm2_draw_text(xx, yy, string(param[i]))
+            gm2_draw_text(grid_mesh_col[i * vertical], grid_mesh_row[i * !vertical], string(param[i]))
         }
 
         if (vertical) {
@@ -716,17 +692,7 @@ if (page == 0) {
 
         var i{}
         for (i = 1; i <= 3; i += 1) {
-            var xx{}
-            var yy{}
-            if (!vertical) {
-                xx = grid_mesh_col[0]
-                yy = grid_mesh_row[i]
-            } else {
-                xx = grid_mesh_col[i]
-                yy = grid_mesh_row[0]
-            }
-
-            gm2_draw_text(xx, yy, string(param[i]))
+            gm2_draw_text(grid_mesh_col[i * vertical], grid_mesh_row[i * !vertical], string(param[i]))
         }
 
         if (vertical) {
@@ -795,17 +761,7 @@ if (page == 0) {
 
     var i{}
     for (i = 1; i <= 5; i += 1) {
-        var xx{}
-        var yy{}
-        if (!vertical) {
-            xx = grid_mesh_col[0]
-            yy = grid_mesh_row[i]
-        } else {
-            xx = grid_mesh_col[i]
-            yy = grid_mesh_row[0]
-        }
-
-        gm2_draw_text(xx, yy, header[i])
+        gm2_draw_text(grid_mesh_col[i * vertical], grid_mesh_row[i * !vertical], header[i])
     }
 
     if (vertical) {
@@ -822,41 +778,29 @@ if (page == 0) {
     gm2_add_translation(sin(current_time / 500) * 20, sin(current_time / 700) * 10)
     gm2_draw_text(grid_mesh_col[col], grid_mesh_row[row], "Lorem ipsum dolor sit amet.")
 
-    if (!vertical) {
-        row += 1
-    } else {
-        col += 1
-    }
+    row += !vertical
+    col += vertical
 
     gm2_set_transform()
     gm2_add_scale(1 + sin(current_time / 600) * .5, 1 + sin(current_time / 750) * .5)
     gm2_draw_text(grid_mesh_col[col], grid_mesh_row[row], "Lorem ipsum dolor sit amet.")
 
-    if (!vertical) {
-        row += 1
-    } else {
-        col += 1
-    }
+    row += !vertical
+    col += vertical
 
     gm2_set_transform()
     gm2_add_rotation(sin(current_time / 800) * pi / 18)
     gm2_draw_text(grid_mesh_col[col], grid_mesh_row[row], "Lorem ipsum dolor sit amet.")
 
-    if (!vertical) {
-        row += 1
-    } else {
-        col += 1
-    }
+    row += !vertical
+    col += vertical
 
     gm2_set_transform()
     gm2_add_skew(sin(current_time / 500) * pi / 9, sin(current_time / 700) * pi / 18)
     gm2_draw_text(grid_mesh_col[col], grid_mesh_row[row], "Lorem ipsum dolor sit amet.")
 
-    if (!vertical) {
-        row += 1
-    } else {
-        col += 1
-    }
+    row += !vertical
+    col += vertical
 
     var phase{ phase = current_time / 400 }
     gm2_set_transform()
@@ -906,17 +850,7 @@ if (page == 0) {
     gm2_set_alignment(gm2_text_alignment_center | gm2_par_alignment_center)
     var i{}
     for (i = 1; i <= 5; i += 1) {
-        var xx{}
-        var yy{}
-        if (!vertical) {
-            xx = grid_mesh_col[0]
-            yy = grid_mesh_row[i]
-        } else {
-            xx = grid_mesh_col[i]
-            yy = grid_mesh_row[0]
-        }
-
-        gm2_draw_text(xx, yy, header[i])
+        gm2_draw_text(grid_mesh_col[i * vertical], grid_mesh_row[i * !vertical], header[i])
     }
 
     if (vertical) {
@@ -935,11 +869,8 @@ if (page == 0) {
     gm2_draw_text(grid_mesh_col[col], grid_mesh_row[row], "Lorem ipsum dolor sit amet.")
     gm2_load_options("item")
 
-    if (!vertical) {
-        row += 1
-    } else {
-        col += 1
-    }
+    row += !vertical
+    col += vertical
 
     gm2_set_opacity((1 + sin(current_time / 700)) / 2)
     gm2_draw_text(grid_mesh_col[col], grid_mesh_row[row], "Lorem ipsum dolor sit amet.")
