@@ -8,7 +8,7 @@ using namespace gm;
 
 template <class R, class T>
     requires std::is_arithmetic_v<R> && std::is_arithmetic_v<T>
-R static_cast_check(T num) noexcept {
+bool static_cast_check(T num) noexcept {
     return gm::saturating_cast<R>(num) == static_cast<R>(num);
 }
 
