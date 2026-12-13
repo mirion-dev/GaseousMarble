@@ -64,29 +64,27 @@ namespace gm::env {
 
     export const Config& config() noexcept {
         static auto value{ [] noexcept -> Config {
-            std::error_code error;
-            if (!std::filesystem::exists(CONFIG_PATH, error)) {
-                GM_INFO("Config not found, using the default config.");
-                return {};
-            }
-
-            Config result;
             try {
+                if (!std::filesystem::exists(CONFIG_PATH)) {
+                    GM_INFO("Config not found. Using the default config.");
+                    return {};
+                }
+
+                Config result;
                 std::ifstream file{ CONFIG_PATH };
                 std::string raw{ std::istreambuf_iterator{ file }, {} };
                 glz::ex::read<glz::toml::toml_opts{ .error_on_unknown_keys = false }>(result, raw);
+                if (!result.is_valid()) {
+                    GM_WARN("Config is invalid. Falling back to the default config.");
+                    return {};
+                }
+
+                return result;
             } catch (const std::exception& error) {
                 GM_ERROR("{}.", error.what());
-                GM_WARN("Failed to read the config, falling back to the default config.");
+                GM_WARN("Failed to read the config. Falling back to the default config.");
                 return {};
             }
-
-            if (!result.is_valid()) {
-                GM_WARN("Invalid config, falling back to the default config.");
-                return {};
-            }
-
-            return result;
         }() };
         return value;
     }
