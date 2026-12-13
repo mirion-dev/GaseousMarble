@@ -168,11 +168,13 @@ namespace gm {
             }
             user_transform.pretranslate((pos.array() - .5f).matrix());
 
+            Eigen::Affine2f norm_transform{ Eigen::Translation2f{ -text_aabb.min() } };
+            norm_transform.prescale((text_aabb.sizes().array() > 0).select(1 / text_aabb.sizes().array(), 0).matrix());
+
             static constexpr std::array UV_ORIENTATION_MAP{ std::array{ 0, 1, 2, 3 }, std::array{ 1, 3, 0, 2 } };
 
             f32 padding{ atlas.option().padding > 0 ? .5f : 0 };
             Eigen::Vector2f texture_size{ atlas.option().texture_size.cast<f32>() };
-            Eigen::Vector2f inv_text_size{ (text_aabb.sizes().array() > 0).select(1 / text_aabb.sizes().array(), 0) };
             std::unordered_map<wil::com_ptr<IDirect3DTexture8>, std::vector<Vertex>> batches;
             for (auto [glyph, meta] : std::views::zip(glyphs, glyph_meta)) {
                 if (!meta->texture) {
@@ -187,10 +189,10 @@ namespace gm {
 
                 Eigen::AlignedBox2f raw_aabb{ (start.array() - padding) / atlas.option().scale,
                                               ((start + size.cast<f32>()).array() + padding) / atlas.option().scale };
-                auto& orientation_transform{ _orientation_transforms[glyph.orientation] };
-                auto& faux_italic_transform{ _faux_italic_transforms[static_cast<usize>(glyph.faux_italic)] };
-                Eigen::Affine2f transform{ user_transform * Eigen::Translation2f{ glyph.pos } * orientation_transform
-                                           * faux_italic_transform };
+                Eigen::Affine2f layout_transform{ Eigen::Translation2f{ glyph.pos }
+                                                  * _orientation_transforms[glyph.orientation]
+                                                  * _faux_italic_transforms[static_cast<usize>(glyph.faux_italic)] };
+                Eigen::Affine2f transform{ user_transform * layout_transform };
                 if (!view.intersects(raw_aabb.transformed(transform))) {
                     continue;
                 }
@@ -198,15 +200,13 @@ namespace gm {
                 Eigen::AlignedBox2f uv_aabb{ (meta->start.cast<f32>().array() - padding) / texture_size.array(),
                                              (meta->end.cast<f32>().array() + padding) / texture_size.array() };
                 auto& uv_map{ UV_ORIENTATION_MAP[meta->orientation] };
-                Eigen::Affine2f norm_transform{ Eigen::Scaling(inv_text_size)
-                                                * Eigen::Translation2f{ glyph.pos - text_aabb.min() }
-                                                * orientation_transform };
+                Eigen::Affine2f factor_transform{ norm_transform * layout_transform };
                 std::array<Vertex, 4> vertices;
                 for (usize i{}; i < vertices.size(); ++i) {
                     Eigen::Vector2f raw_corner{ raw_aabb.corner(static_cast<Eigen::AlignedBox2f::CornerType>(i)) };
                     Eigen::Vector2f corner{ transform * raw_corner };
                     Eigen::Vector2f uv{ uv_aabb.corner(static_cast<Eigen::AlignedBox2f::CornerType>(uv_map[i])) };
-                    Eigen::Vector2f factor{ (norm_transform * raw_corner).array().max(0).min(1) };
+                    Eigen::Vector2f factor{ (factor_transform * raw_corner).array().max(0).min(1) };
                     u32 color{ with_opacity(
                         bilerp_color(
                             _option.color[0],
