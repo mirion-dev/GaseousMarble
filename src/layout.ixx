@@ -478,33 +478,36 @@ namespace gm {
             Eigen::Vector2f max_size{
                 (spec.option.max_size.array() > 0).select(spec.option.max_size, LayoutOption::INFINITY_)
             };
-            f32 extra_width{ spec.option.is_vertical_writing() ? 0 : spec.option.letter_spacing };
-            f32 extra_height{ spec.option.letter_spacing - extra_width };
-            GM_THROW_IF_FAILED(layout->SetMaxWidth(max_size.x() + extra_width));
-            GM_THROW_IF_FAILED(layout->SetMaxHeight(max_size.y() + extra_height));
+            Eigen::Vector2f extra_size{ spec.option.letter_spacing, 0 };
+            if (spec.option.is_vertical_writing()) {
+                extra_size.reverseInPlace();
+            }
+            Eigen::Vector2f dw_max_size{ (max_size + extra_size).array().max(0) };
+            GM_THROW_IF_FAILED(layout->SetMaxWidth(dw_max_size.x()));
+            GM_THROW_IF_FAILED(layout->SetMaxHeight(dw_max_size.y()));
 
-            bool insert_text_both{ spec.option.text_alignment() == DWRITE_TEXT_ALIGNMENT_CENTER };
-            bool insert_text_before{ spec.option.is_text_forward()
-                                     == (spec.option.text_alignment() == DWRITE_TEXT_ALIGNMENT_TRAILING) };
-            bool insert_par_both{ spec.option.par_alignment() == DWRITE_PARAGRAPH_ALIGNMENT_CENTER };
-            bool insert_par_before{ spec.option.is_par_forward()
-                                    == (spec.option.par_alignment() == DWRITE_PARAGRAPH_ALIGNMENT_FAR) };
+            bool is_text_center{ spec.option.text_alignment() == DWRITE_TEXT_ALIGNMENT_CENTER };
+            bool is_text_right{ spec.option.is_text_forward()
+                                == (spec.option.text_alignment() == DWRITE_TEXT_ALIGNMENT_TRAILING) };
+            bool is_par_center{ spec.option.par_alignment() == DWRITE_PARAGRAPH_ALIGNMENT_CENTER };
+            bool is_par_bottom{ spec.option.is_par_forward()
+                                == (spec.option.par_alignment() == DWRITE_PARAGRAPH_ALIGNMENT_FAR) };
             isize index_text{ spec.option.is_vertical_writing() };
-            isize index_par{ 1 - index_text };
+            isize index_par{ !index_text };
             if (!spec.option.is_box_model()) {
-                draw_pos[index_text] -= insert_text_both     ? max_size[index_text] / 2
-                                        : insert_text_before ? max_size[index_text]
-                                                             : 0;
-                draw_pos[index_par] -= insert_par_both     ? max_size[index_par] / 2
-                                       : insert_par_before ? max_size[index_par]
-                                                           : 0;
+                draw_pos[index_text] -= is_text_center  ? max_size[index_text] / 2
+                                        : is_text_right ? max_size[index_text]
+                                                        : 0;
+                draw_pos[index_par] -= is_par_center   ? max_size[index_par] / 2
+                                       : is_par_bottom ? max_size[index_par]
+                                                       : 0;
                 pos = draw_pos;
             }
 
             // [IDWriteTextLayout1]
-            f32 leading_spacing{ insert_text_both     ? spec.option.letter_spacing / 2
-                                 : insert_text_before ? spec.option.letter_spacing
-                                                      : 0 };
+            f32 leading_spacing{ is_text_center  ? spec.option.letter_spacing / 2
+                                 : is_text_right ? spec.option.letter_spacing
+                                                 : 0 };
             f32 trailing_spacing{ spec.option.letter_spacing - leading_spacing };
             GM_THROW_IF_FAILED(layout->SetCharacterSpacing(leading_spacing, trailing_spacing, 0, range));
 
@@ -528,8 +531,8 @@ namespace gm {
             GM_THROW_IF_FAILED(layout->GetMetrics(&metrics));
 
             Eigen::Vector2f start{ pos + Eigen::Vector2f{ metrics.left, metrics.top } };
-            Eigen::Vector2f size{ std::max(metrics.width - extra_width, 0.f),
-                                  std::max(metrics.height - extra_height, 0.f) };
+            Eigen::Vector2f size{ metrics.width, metrics.height };
+            size = (size.array() > 0).select(size - extra_size, 0);
             result.aabb = { start, start + size };
 
             return result;
