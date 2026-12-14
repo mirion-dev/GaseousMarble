@@ -7,15 +7,16 @@ applies_to=self
 gm2_hidden_init()
 
 var name{ name = "default.ttf" }
-var error{ error = gm2_new_font("default", name, 18) }
+var size{ size = 22 }
+var error{ error = gm2_new_font("default", name, size) }
 if (error < 0) {
     name = "Times New Roman"
-    gm2_new_font("default", name, 18)
+    gm2_new_font("default", name, size)
 }
 
-gm2_new_font("default_bold", name, 18, gm2_font_weight_bold)
-gm2_new_font("default_italic", name, 18, gm2_font_style_italic)
-gm2_new_font("default_bold_italic", name, 18, gm2_font_weight_bold | gm2_font_style_italic)
+gm2_new_font("default_bold", name, size, gm2_font_weight_bold)
+gm2_new_font("default_italic", name, size, gm2_font_style_italic)
+gm2_new_font("default_bold_italic", name, size, gm2_font_weight_bold | gm2_font_style_italic)
 
 gm2_set_font("default")
 gm2_save_options("")
