@@ -6,8 +6,13 @@ applies_to=self
 */
 gm2_hidden_init()
 
-var name{ name = "Source Han Serif SC" }
-gm2_new_font("default", name, 18)
+var name{ name = "default.ttf" }
+var error{ error = gm2_new_font("default", name, 18) }
+if (error < 0) {
+    name = "Times New Roman"
+    gm2_new_font("default", name, 18)
+}
+
 gm2_new_font("default_bold", name, 18, gm2_font_weight_bold)
 gm2_new_font("default_italic", name, 18, gm2_font_style_italic)
 gm2_new_font("default_bold_italic", name, 18, gm2_font_weight_bold | gm2_font_style_italic)
