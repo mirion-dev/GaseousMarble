@@ -25,6 +25,8 @@ bold     = false
 italic   = false
 vertical = false
 
+aabb_color = -1
+
 page  = 0
 total = 5
 #define KeyPress_1
@@ -57,6 +59,14 @@ if (font_changed) {
 
 if (keyboard_lastkey == ord("V")) {
     vertical = !vertical
+}
+
+if (keyboard_lastkey == ord("A")) {
+    if (aabb_color < 0) {
+        aabb_color = $e6b689
+    } else {
+        aabb_color = -1
+    }
 }
 
 if (keyboard_lastkey == vk_space) {
@@ -133,7 +143,7 @@ if (page == 0) {
             for (col = 1; col <= 3; col += 1) {
                 draw_circle_color(grid_mesh_col[col], grid_mesh_row[row], 5, $e6b689, $e6b689, false)
                 gm2_set_alignment(col_param[col] | row_param[row])
-                gm2_draw_text(grid_mesh_col[col], grid_mesh_row[row], "Text")
+                draw_text_aabb(grid_mesh_col[col], grid_mesh_row[row], "Text", aabb_color)
             }
         }
 
@@ -173,7 +183,7 @@ if (page == 0) {
             var col{}
             for (col = 1; col <= 3; col += 1) {
                 gm2_set_alignment(col_param[col] | row_param[row])
-                gm2_draw_text(grid_mesh_col[col], grid_mesh_row[row], "Text")
+                draw_text_aabb(grid_mesh_col[col], grid_mesh_row[row], "Text", aabb_color)
             }
         }
 
@@ -251,7 +261,7 @@ if (page == 0) {
             var col{}
             for (col = 1; col <= 2; col += 1) {
                 gm2_set_direction(col_param[col] | row_param[row])
-                gm2_draw_text(grid_mesh_col[col], grid_mesh_row[row], text[col])
+                draw_text_aabb(grid_mesh_col[col], grid_mesh_row[row], text[col], aabb_color)
             }
         }
 
@@ -295,7 +305,7 @@ if (page == 0) {
         var col{}
         for (col = 1; col <= 2; col += 1) {
             gm2_set_text_alignment(col_param[col])
-            gm2_draw_text(grid_mesh_col[col], grid_mesh_row[1], "The quick brown fox jumps over the lazy dog.")
+            draw_text_aabb(grid_mesh_col[col], grid_mesh_row[1], "The quick brown fox jumps over the lazy dog.", aabb_color)
         }
 
         gm2_load_options("")
@@ -367,7 +377,7 @@ if (page == 0) {
 
             draw_circle_color(xx, yy, 5, $e6b689, $e6b689, false)
             gm2_set_max_size(param[i] * !vertical, param[i] * vertical)
-            gm2_draw_text(xx, yy, "It was the best of times, 这是一个最坏的时代, それは智慧の時代であり, 어리석음의 시대이기도 했다.")
+            draw_text_aabb(xx, yy, "It was the best of times, 这是一个最坏的时代, それは智慧の時代であり, 어리석음의 시대이기도 했다.", aabb_color)
         }
 
         gm2_load_options("")
@@ -422,7 +432,7 @@ if (page == 0) {
             }
 
             gm2_set_word_wrapping(col_param[col])
-            gm2_draw_text(grid_mesh_col[col], grid_mesh_row[1], text)
+            draw_text_aabb(grid_mesh_col[col], grid_mesh_row[1], text, aabb_color)
         }
 
         gm2_load_options("")
@@ -475,7 +485,7 @@ if (page == 0) {
             }
 
             gm2_set_trimming(col_param[col])
-            gm2_draw_text(grid_mesh_col[col], grid_mesh_row[1], text)
+            draw_text_aabb(grid_mesh_col[col], grid_mesh_row[1], text, aabb_color)
         }
 
         gm2_load_options("")
@@ -530,7 +540,7 @@ if (page == 0) {
         var col{}
         for (col = 1; col <= 4; col += 1) {
             gm2_set_line_spacing(col_param1[col], col_param2[col])
-            gm2_draw_text(grid_mesh_col[col], grid_mesh_row[1], "The quick brown fox jumps over the lazy dog.")
+            draw_text_aabb(grid_mesh_col[col], grid_mesh_row[1], "The quick brown fox jumps over the lazy dog.", aabb_color)
         }
 
         gm2_load_options("")
@@ -585,7 +595,7 @@ if (page == 0) {
         var col{}
         for (col = 1; col <= 4; col += 1) {
             gm2_set_uniform_line_spacing(col_param1[col], col_param2[col])
-            gm2_draw_text(grid_mesh_col[col], grid_mesh_row[1], "The quick brown fox jumps over the lazy dog.")
+            draw_text_aabb(grid_mesh_col[col], grid_mesh_row[1], "The quick brown fox jumps over the lazy dog.", aabb_color)
         }
 
         gm2_load_options("")
@@ -653,7 +663,7 @@ if (page == 0) {
             }
 
             gm2_set_tab_spacing(param[i])
-            gm2_draw_text(xx, yy, chr(9) + "The quick brown fox jumps over the lazy dog.")
+            draw_text_aabb(xx, yy, chr(9) + "The quick brown fox jumps over the lazy dog.", aabb_color)
         }
 
         gm2_load_options("")
@@ -721,7 +731,7 @@ if (page == 0) {
             }
 
             gm2_set_letter_spacing(param[i])
-            gm2_draw_text(xx, yy, "The quick brown fox jumps over the lazy dog.")
+            draw_text_aabb(xx, yy, "The quick brown fox jumps over the lazy dog.", aabb_color)
         }
 
         gm2_load_options("")
@@ -782,28 +792,28 @@ if (page == 0) {
 
     gm2_set_transform()
     gm2_add_translation(sin(current_time / 500) * 20, sin(current_time / 700) * 10)
-    gm2_draw_text(grid_mesh_col[col], grid_mesh_row[row], "Lorem ipsum dolor sit amet.")
+    draw_text_aabb(grid_mesh_col[col], grid_mesh_row[row], "Lorem ipsum dolor sit amet.", aabb_color)
 
     row += !vertical
     col += vertical
 
     gm2_set_transform()
     gm2_add_scale(1 + sin(current_time / 600) * .5, 1 + sin(current_time / 750) * .5)
-    gm2_draw_text(grid_mesh_col[col], grid_mesh_row[row], "Lorem ipsum dolor sit amet.")
+    draw_text_aabb(grid_mesh_col[col], grid_mesh_row[row], "Lorem ipsum dolor sit amet.", aabb_color)
 
     row += !vertical
     col += vertical
 
     gm2_set_transform()
     gm2_add_rotation(sin(current_time / 800) * pi / 18)
-    gm2_draw_text(grid_mesh_col[col], grid_mesh_row[row], "Lorem ipsum dolor sit amet.")
+    draw_text_aabb(grid_mesh_col[col], grid_mesh_row[row], "Lorem ipsum dolor sit amet.", aabb_color)
 
     row += !vertical
     col += vertical
 
     gm2_set_transform()
     gm2_add_skew(sin(current_time / 500) * pi / 9, sin(current_time / 700) * pi / 18)
-    gm2_draw_text(grid_mesh_col[col], grid_mesh_row[row], "Lorem ipsum dolor sit amet.")
+    draw_text_aabb(grid_mesh_col[col], grid_mesh_row[row], "Lorem ipsum dolor sit amet.", aabb_color)
 
     row += !vertical
     col += vertical
@@ -814,7 +824,7 @@ if (page == 0) {
     gm2_add_scale(1.15, 1.15)
     gm2_add_skew_x(cos(phase) * pi / 15)
     gm2_add_translation(cos(phase) * 60, sin(phase) * 10)
-    gm2_draw_text(grid_mesh_col[col], grid_mesh_row[row], "Lorem ipsum dolor sit amet.")
+    draw_text_aabb(grid_mesh_col[col], grid_mesh_row[row], "Lorem ipsum dolor sit amet.", aabb_color)
 
     gm2_load_options("")
 } else if (page == 4) {
@@ -872,14 +882,14 @@ if (page == 0) {
 
     var hue{ hue = current_time / 8 mod 360 }
     gm2_set_color(gm2_make_hsv(hue, 1, 1), gm2_make_hsv(hue - 90, 1, 1), gm2_make_hsv(hue - 180, 1, 1), gm2_make_hsv(hue - 270, 1, 1))
-    gm2_draw_text(grid_mesh_col[col], grid_mesh_row[row], "Lorem ipsum dolor sit amet.")
+    draw_text_aabb(grid_mesh_col[col], grid_mesh_row[row], "Lorem ipsum dolor sit amet.", aabb_color)
     gm2_load_options("item")
 
     row += !vertical
     col += vertical
 
     gm2_set_opacity((1 + sin(current_time / 700)) / 2)
-    gm2_draw_text(grid_mesh_col[col], grid_mesh_row[row], "Lorem ipsum dolor sit amet.")
+    draw_text_aabb(grid_mesh_col[col], grid_mesh_row[row], "Lorem ipsum dolor sit amet.", aabb_color)
     gm2_load_options("item")
 
     gm2_load_options("")

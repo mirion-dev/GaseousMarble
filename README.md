@@ -7,9 +7,10 @@ The example project is located at `projects/example.gm82`. You may need to place
 - `Space`: Next page
 - `Shift` + `Space`: Previous page
 - Number: Nth page
-- `B`: Bold font
-- `I`: Italic font
-- `V`: Vertical writing
+- `A`: Show / Hide AABB
+- `B`: Toggle bold font
+- `I`: Toggle italic font
+- `V`: Toggle vertical writing
 
 > \[!warning\]
 > 
